@@ -1,0 +1,19 @@
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Local agent memory, temp files, and scratch artifacts
+.agent-memory/
+.tmp/
+scratch/
+*.reviewed.*
+
+# Python / build artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+node_modules/
