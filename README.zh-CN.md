@@ -1,6 +1,8 @@
 # standalone-doc-skill
 
-**别把沾满聊天痕迹的 AI 草稿发给别人。** 把多轮 AI 对话产出的草稿修订成陌生人也能独立读懂、敢照着执行的交付文档，并派出**完全没看过聊天记录的独立盲审读者**真实把关。
+**让没看过聊天记录的人，也能读懂并使用你的 AI 文档。**
+
+告别“上下文污染”——从原始资料补齐背景、解释前序术语与孤儿符号，再让没看过聊天记录的独立读者检查文档。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-SKILL.md-10b981.svg)](https://agentskills.io/)
@@ -11,9 +13,9 @@
 
 ---
 
-![Before and After 对比图：展示 standalone-doc-skill 如何将沾满聊天残留的 AI 草稿转化为通过独立盲审的交付文档](docs/assets/hero-before-after.png)
+![修订前后对比图：展示 standalone-doc-skill 如何让没看过聊天记录的新读者也能读懂并使用文档](docs/assets/hero-before-after.zh-CN.png)
 
-*上图为本仓库 100% 原创合成演示样例（完整可试跑输入与输出见 [examples/before-chat-polluted.md](examples/before-chat-polluted.md)、[examples/source-chat-excerpt.md](examples/source-chat-excerpt.md) 与 [examples/after-standalone.md](examples/after-standalone.md)）。*
+*上图为 100% 原创合成的预期格式示意（非实时运行日志）。完整可试跑英文输入、预期格式与操作类阻塞测试用例见 [examples/before-chat-polluted.md](examples/before-chat-polluted.md)、[examples/source-chat-excerpt.md](examples/source-chat-excerpt.md)、[examples/after-standalone.md](examples/after-standalone.md) 与 [examples/blocking-migration-test.md](examples/blocking-migration-test.md)。*
 
 ---
 
@@ -21,91 +23,132 @@
 
 和 AI 聊了 20 轮共同打磨出一份方案、报告或论文草稿。**你自己读起来行云流水**——因为你的大脑自动补齐了过去一小时里讨论过的所有背景。
 
-**但发给没参与聊天的同事、导师或客户，文档里其实埋满了隐形暗坑：**
+**但发给没参与聊天的同事、导师或客户，文档里往往埋满了隐形暗坑：**
 
-- **聊天残留**：*“你说得对，已按刚才讨论修改！”* / *“如果需要我还可以帮你做成 PPT！”*
-- **聊天专属代号**：*“相比前面讨论的路线 R，方案 B 延迟更低……”*
-- **前序材料延续词**：承接上一份文档或前序阶段带入的内部术语，新读者手里根本没有那份前序材料。
-- **孤儿符号**：某处顺带定义一次的旧变量（如 `β₀`），后文公式从未再出现，甚至与后面的符号撞名。
-- **悬空私有引用**：引用了未随附的私人文件（如 `draft_notes_v2.md`）。
-- **AI 套话扎堆**：*“这不仅是一次升级，更标志着构建稳健、无缝、可扩展范式的里程碑一步。”*
+- **不明聊天代号**：*“相比前面讨论的路线 R，方案 B 延迟更低……”*
+- **前序材料延续词**：承接上一份文档带入的术语（如 `Quiet Window`），新读者手里根本没有前序材料。
+- **未随附私有引用与孤儿符号**：指向缺失文件的引用（如 `draft_notes_v2.md`），或顺带定义一次、后文从未再使用的孤儿变量（如 `β₀`）。
+- **聊天残留与 AI 套话**：*“你说得对，已按刚才讨论修改！”*、*“标志着构建稳健、无缝范式的里程碑一步”*、*“如需做成 PPT 随时告诉我！”*。
 
-普通的一句*“帮我润色一下”*只能修语病，**修不了上下文盲区**——而且刚陪你聊完的 AI 和你共享同一份记忆，它根本看不出陌生人哪里会卡壳，甚至会靠脑补编造“听起来很合理”的解释去填补来源空缺。
+普通的一句*“帮我润色一下”*只能修语病，**修不了上下文盲区**。刚陪你聊完的 AI 和你共享同一份记忆，看不出陌生人哪里会卡壳，缺资料时还可能编造听起来很合理的解释。
 
 ---
 
-## 它和“普通润色”或纯去 AI 味工具有何不同？
+## 它和“普通润色”或文风去 AI 味工具有何不同？
 
-| 能力维度 | 普通提示词“帮我润色” | 纯去 AI 味工具（如 `humanizer`） | `standalone-doc-skill` |
+| 关注维度 | 普通提示词“帮我润色” | 偏重文风去 AI 味的技能（如 [`blader/humanizer`](https://github.com/blader/humanizer)） | `standalone-doc-skill` |
 | --- | --- | --- | --- |
-| 清理聊天套话与 AI 腔 | 部分清理 | **擅长** | **支持**（可选“说人话 + 去 AI 味”按簇润色，默认不开启） |
-| 依来源展开聊天代号与前序材料延续词 | 易跳过或靠猜 | 不覆盖 | **核心能力**（严守来源补全，核心缺失必须暂停提问） |
-| 排查孤儿符号与未随附私人文件引用 | 极易漏检 | 不覆盖 | **核心能力**（主 Agent + 独立读者双向排查 + 清单显式提醒） |
-| 严守操作步骤、公式与适用边界不丢 | 常把限制当废话删掉 | 较谨慎 | **四条保真红线 + 操作类任务严禁降级护栏** |
-| 未明确读者、用途、档位、润色前先停下确认 | 常直接开改 | 常直接开改 | **第 0 步硬停止门禁**（缺失项必须完整印在可见正文里） |
-| **无历史上下文独立盲审**真实把关 | 无（同上下文盲区） | 无 | **支持**（全新隔离子读者 + 超长文防截断快照回退） |
+| 主要覆盖范围 | 表层语法、流畅度与措辞 | 识别并清理 AI 写作痕迹与套话 | 让多轮对话草稿脱离聊天记录后仍可读、可用 |
+| 聊天代号与前序材料延续词 | 依赖临时追问 | 不在核心文风定位内 | 严格按用户提供的来源补全；核心缺失必须暂停提问 |
+| 孤儿符号与未随附私有引用 | 很少系统排查 | 不在核心文风定位内 | 主 Agent + 独立读者双向排查 + 正文外清单显式提醒 |
+| 操作步骤、公式与适用边界 | 容易把限制条件当废话删掉 | 聚焦表达而非任务阻塞校验 | 四条保真红线 + 操作类任务缺步骤强制阻塞（严禁缩小任务） |
+| 动工前对齐读者、用途与档位 | 常直接开始改稿 | 通常收到文本即直接改写 | 第 0 步硬停止门禁：缺项时直接在可见正文列出 4 项并等待 |
+| 无历史上下文独立盲审 | 同会话自检（共享盲区） | 单轮文本润色 | 派全新无历史读者盲审（不支持隔离的宿主诚实降级出手工盲审包） |
+
+*（以上对比基于 `blader/humanizer` 与 `standalone-doc-skill` `v0.5.0` 的公开定位；二者定位互补，本技能可选润色手册中的按簇去 AI 味思路亦受 `blader/humanizer` 启发。）*
 
 ---
 
 ## 它是什么，以及你需要提供什么
 
-`standalone-doc-skill` 是一个**纯 Markdown 编写的跨平台 Agent Skill**（[SKILL.md](SKILL.md) + 按需加载的 [references/humanize-plain-style.md](references/humanize-plain-style.md)），**不打包任何二进制可执行文件、不依赖付费外部 API、不依赖 MCP 服务器或特定宿主插件**。
+`standalone-doc-skill` 是一个**纯 Markdown 编写的 Agent Skill**（[SKILL.md](SKILL.md) + 按需加载的 [references/humanize-plain-style.md](references/humanize-plain-style.md)），**不打包任何二进制可执行文件、不依赖付费外部 API、不依赖 MCP 服务器或特定宿主插件**。
 
 | 你提供 | `standalone-doc-skill` 交付 |
 | --- | --- |
-| 已有草稿（Markdown、纯文本、对话内粘贴草稿，或不可原地编辑的 PDF/PPT） | 无损另存的独立修订正文（`<原名>.reviewed.<扩展名>`；PDF/PPT 默认输出 `<原名>.reviewed.md`；聊天草稿输出可整段复制的正文块） |
-| 可选参考资料（多轮对话记录、前序文档、笔记） | 有据可查的上下文补全、前序术语行内解释与跨节符号桥接（零编造） |
-| 第 0 步 4 项前置确认（目标读者、阅读任务、执行档位、是否润色） | 正文之外诚实标明三选一**交付状态**（`已完成独立审查` / `已自检，待独立审查` / `存在关键缺口的草稿`）+ **5 项修改可核对清单** |
+| 已有草稿（Markdown、纯文本、聊天草稿，或不可原地编辑的 PDF/PPT） | 无损另存的独立修订稿（`<原名>.reviewed.<扩展名>`；PDF/PPT 默认 `<原名>.reviewed.md`；聊天草稿输出整段可复制正文块） |
+| 可选有效来源（对话记录、前序文档、笔记） | 严守“禁止编造”规则的上下文补全、前序术语行内解释与符号桥接 |
+| 4 项前置输入（目标读者、阅读任务、执行档位、润色开关） | 正文之外诚实标明三选一**交付状态**（`已完成独立审查` / `已自检，待独立审查` / `存在关键缺口的草稿`）+ **5 项修改可核对清单** |
 
 **诚实边界说明：**
-- **无额外工具费，但遵循你的 AI 客户端自身额度**：本技能不调用任何第三方付费接口；运行消耗取决于你所用的 AI 客户端与模型额度。
-- **不接管从零创作与纯视觉排版**：仅针对已有草稿做交付前审查与修订；面对无源文件的 PDF/PPT，输出完整 Markdown 并在正文外提示原图表与版式需人工回填。
-- **天然适配中英文文档**：核心 [SKILL.md](SKILL.md) 采用简洁英文编写并内置中英双语高频残留与去 AI 味例词，强约束**全程提问、正文修订与交付清单严格跟随用户及原稿的语言**（审中文稿全程输出地道中文，审英文稿全程输出地道英文）。
+- **技能本身零运行依赖**：运行费用取决于你所用的 AI 客户端与模型额度。（若选用 `npx skills` CLI 安装，该安装工具本身需要 Node.js `>= 22.20.0`。）
+- **不接管从零创作与视觉排版**：只审查修订已有草稿；无源文件的 PDF/PPT 输出 Markdown 并在正文外提示原图表与版式需人工回填。
+- **关于“已完成独立审查”的边界**：它代表在已核验隔离条件下完成了约定范围的可理解性与内部/来源一致性检查，**不等于**事实、学术或生产正确性的绝对保证，也不能保证模型永不出错。
+- **自动跟随用户语言**：核心 [SKILL.md](SKILL.md) 用简洁英文编写并内置中英双语高频残留与去 AI 味例词，强制要求所有提问、修订正文与交付清单严格使用与用户及原稿一致的语言。
 
 ---
 
-## 30 秒快速上手
+## 60 秒快速上手（安装与首次试跑）
 
-### 1. 安装到你的 AI 编程/办公 Agent
+本仓库在各宿主中**使用同一套技能规则**；具体安装位置、自动发现方式、文件读取、隔离能力与最高可达审查状态取决于宿主（详见 [docs/verification-matrix.md](docs/verification-matrix.md)）。
 
-同一份仓库无缝兼容 **Antigravity**、**Codex**、**Claude Code**、**Cursor**、**Gemini CLI** 与 **OpenCode**（放入对应宿主的 `.agents/skills/` 或 `.claude/skills/` 即可）：
+### 1. 选择一种方式安装
+
+#### 方式 A：Skills CLI（`npx skills`，项目级安装，推荐）
+安装工具需要 Node.js `>= 22.20.0`（已在 `skills` v1.9.1 实测通过；会把 `SKILL.md`、`references/` 与 `examples/` 完整复制到 `./.agents/skills/standalone-doc-skill/`）：
+
+```bash
+# 安装到当前项目
+npx skills add Tao-of-Sailing/standalone-doc-skill --skill standalone-doc-skill
+
+# 后续更新
+npx skills update standalone-doc-skill -p
+
+# 卸载（仅删除本技能目录）
+npx skills remove standalone-doc-skill
+```
+
+#### 方式 B：Git Clone（无需 Node.js）
 
 **macOS / Linux（Bash / Zsh）：**
 ```bash
 # 项目级安装（Antigravity / Codex / OpenCode / Agent Skills 标准）
 mkdir -p .agents/skills
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git .agents/skills/standalone-doc-skill
+# 更新：git -C .agents/skills/standalone-doc-skill pull --ff-only
+# 卸载：rm -rf .agents/skills/standalone-doc-skill
 
-# 或 Claude Code 全局用户级安装
+# 或 Claude Code 用户级安装
 mkdir -p ~/.claude/skills
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git ~/.claude/skills/standalone-doc-skill
+# 更新：git -C ~/.claude/skills/standalone-doc-skill pull --ff-only
+# 卸载：rm -rf ~/.claude/skills/standalone-doc-skill
 ```
 
 **Windows（PowerShell）：**
 ```powershell
-# 项目级安装（Antigravity / Codex / OpenCode / Agent Skills 标准）
+# 项目级安装
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git ".agents\skills\standalone-doc-skill"
+# 更新：git -C ".agents\skills\standalone-doc-skill" pull --ff-only
+# 卸载：Remove-Item -Recurse -Force ".agents\skills\standalone-doc-skill"
 
-# 或 Claude Code 全局用户级安装
+# 或 Claude Code 用户级安装
 New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills" | Out-Null
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git "$HOME\.claude\skills\standalone-doc-skill"
+# 更新：git -C "$HOME\.claude\skills\standalone-doc-skill" pull --ff-only
+# 卸载：Remove-Item -Recurse -Force "$HOME\.claude\skills\standalone-doc-skill"
 ```
 
-> **只用 ChatGPT / Claude 网页版（不装命令行）？** 直接把 [SKILL.md](SKILL.md) 复制到 Project Instructions 或 Custom GPT 指令里即可（如需可选润色再附上 [references/humanize-plain-style.md](references/humanize-plain-style.md)）。在不支持隔离子 Agent 的网页环境里，技能会诚实降级输出“最小审查包”（标为`已自检，待独立审查`），方便你直接粘进全新空白窗口完成盲审。
+#### 方式 C：GitHub Release `.skill` 交付包
+可在 [Release v0.5.0](https://github.com/Tao-of-Sailing/standalone-doc-skill/releases/tag/v0.5.0) 下载 `standalone-doc-skill-v0.5.0.skill`（经校验的 ZIP 压缩包，内含 `SKILL.md` 与 `references/humanize-plain-style.md`）。
+- *说明*：是否支持一键导入 `.skill` 取决于宿主（直接解压到 `.agents/skills/` 或 `~/.claude/skills/` 均可通用）。注意 `.skill` 只包含运行文件、**不含 `examples/`**；若想跑下方样例，请单独下载 [before-chat-polluted.md](examples/before-chat-polluted.md) 与 [source-chat-excerpt.md](examples/source-chat-excerpt.md)。
 
-### 2. 用自然语言直接触发（跨平台通用入口）
+#### 方式 D：网页版对话（ChatGPT / Claude 网页端，无需命令行）
+- **重要长度限制**：`SKILL.md` 约 20,500 字符，超过 ChatGPT Projects 与 Custom GPTs 指令框的 **8,000 字符上限**，**不要全文粘贴进指令框**。
+- **推荐网页用法**：将 [SKILL.md](SKILL.md)（如需可选润色再附 [references/humanize-plain-style.md](references/humanize-plain-style.md)）作为 **Project / Knowledge 文件上传**（或在普通对话中直接作为附件发送），并在指令栏写一句短指引：*“请严格遵循附件 `SKILL.md` 中的全部规则（含第 0 步前置确认门禁）。”*
+- 网页端不支持拉起无历史隔离的子 Agent，技能会诚实降级为输出**手工盲审包**（标为`已自检，待独立审查`），方便你粘贴到全新空白对话窗口完成盲审。
 
-新开会话（或在刚生成交付稿的对话末尾）直接发送：
+---
+
+### 2. 立即首次试跑（工作目录：你的项目根目录）
+
+按**项目级安装**（方式 A 或 B）完成后，在**项目根目录**（存在 `.agents/skills/standalone-doc-skill/` 的目录）新开会话，直接发送下方参数完整的指令即可一步看到完整效果：
 
 ```text
-请帮我审查并修订 examples/before-chat-polluted.md，参考材料是 examples/source-chat-excerpt.md，让没参与过我们聊天的人也能独立读懂并照着执行。
+使用 standalone-doc-skill。
+草稿：.agents/skills/standalone-doc-skill/examples/before-chat-polluted.md
+来源：.agents/skills/standalone-doc-skill/examples/source-chat-excerpt.md
+读者：熟悉 HTTP 和限流的后端工程师，未看过聊天记录。
+任务：理解架构选择和限流规则，并核对部署后 HTTP 429 响应要求。
+档位：Standard。
+润色：关闭。
+保留原稿，另存修订稿。
+如果无法确认独立读者的隔离条件，输出手工盲审包并标为已自检。
 ```
 
-*（在支持显式提及技能的宿主如 Codex 中，也可加上 `$standalone-doc-skill` 前缀。）*
-
-**接下来会发生什么（第 0 步硬停止门禁）：**
-因为上面故意没有写目标读者、阅读任务、执行档位和是否润色，Agent 会**立刻硬停止**，在可见回复正文中用简洁的 4 项编号清单一次问齐——绝不擅自套默认值，也不提前改稿。
+- **如果你按 Claude Code 用户级安装**：把路径替换为 `~/.claude/skills/standalone-doc-skill/examples/...`（Windows 为 `$HOME\.claude\skills\standalone-doc-skill\examples\...`）。
+- **如果你直接在本技能仓库根目录内运行**：直接使用 `examples/before-chat-polluted.md` 与 `examples/source-chat-excerpt.md`。
+- **平时嫌写全 4 项麻烦？** 直接丢草稿就行——只要缺任意一项，**第 0 步硬停止门禁**会自动停下来，在可见正文中一次问齐（缺参门禁测试与操作类任务阻塞测试见 [docs/verification-matrix.md](docs/verification-matrix.md) 与 [examples/blocking-migration-test.md](examples/blocking-migration-test.md)）。
 
 ---
 
@@ -135,19 +178,19 @@ flowchart TD
 | 档位 | 适用场景 | 参考资料读取策略 | 独立盲审读者策略 | 最高可达状态 |
 | --- | --- | --- | --- | --- |
 | **`极速档（Fast）`** | 便签、内部同步、快速去污染 | 成稿轮为主 + 缺词定向检索 | 跳过自动调用，提供最小审查包 | `已自检，待独立审查` |
-| **`标准档（Standard，推荐）`** | 绝大多数技术方案、报告、文档 | 成稿轮为基准 + 按需定向查早期轮 | 默认 1 轮（优先较快/轻量模型如 `flash`）；有阻断修复后最多第 2 轮 | `已完成独立审查` |
+| **`标准档（Standard，推荐）`** | 绝大多数技术方案、报告、文档 | 成稿轮为基准 + 按需定向查早期轮 | 默认 1 轮（宿主支持时优先较快/轻量模型）；有阻断修复后最多第 2 轮 | `已完成独立审查` |
 | **`深度档（Deep）`** | 重要论文笔记、对外发布、长篇理论 | 通读全部参考资料与完整演进轮次 | 同级高推理模型执行 1–2 轮深审 | `已完成独立审查` |
 
 ---
 
-## 诚实的跨平台验证矩阵
+## 兼容性与验证边界摘要
 
-我们明确区分**已完成端到端实测**与**符合 Agent Skills 规范兼容（欢迎社区实测反馈）**的环境（完整细节与纯净环境复现步骤见 [docs/verification-matrix.md](docs/verification-matrix.md)）：
+我们将**维护者自测**、**有公开记录可复核**与**仅规范兼容（待验证）**严格区分——完整逐宿主明细（安装路径、测试日期、模型版本、隔离能力、降级方式与 T01–T11 验收用例）见 [docs/verification-matrix.md](docs/verification-matrix.md)：
 
-- **已完成端到端实测**：**Antigravity**（软隔离 + 日志行为核验）、**Codex**（自动发现 + 第 0 步硬停止 + 全流程）、**ChatGPT / Claude 网页版**（第 0 步硬停止与无子代理降级回退）。
-- **规范兼容（欢迎社区测试 PR）**：**Claude Code**、**Cursor**、**Gemini CLI**、**OpenCode** —— 纯 Markdown 遵循标准规范，零平台绑定。
+- **已完成维护者验证**：**Antigravity**（软隔离 + 日志行为核验）、**Codex**（项目自动发现 + 第 0 步硬停止 + 全流程）、**Skills CLI（`npx skills` v1.9.1）**（已在空白临时项目实测 `list / add / update / remove`）、**ChatGPT 网页端**（核验第 0 步门禁与 8,000 字符指令上限）。
+- **遵循规范兼容（维护者尚未直接实测）**：**Claude Code**、**Cursor**、**Gemini CLI**、**OpenCode** —— 欢迎社区提交实测反馈。
 
-关于完整架构原理、隔离核验机制以及 `v0.1.0 → v0.5.0` 的真实踩坑迭代记录，请查看 [docs/design-and-spec.md](docs/design-and-spec.md) 与 [CHANGELOG.md](CHANGELOG.md)。
+关于完整设计原理、隔离不变量与 `v0.1.0 → v0.5.0` 的演进记录，见 [docs/design-and-spec.md](docs/design-and-spec.md) 与 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -160,13 +203,15 @@ standalone-doc-skill/
 │   └── humanize-plain-style.md           # 按需加载的“说人话 + 去 AI 味”润色手册
 ├── examples/
 │   ├── before-chat-polluted.md           # 原创合成的受污染草稿输入
-│   ├── source-chat-excerpt.md            # 原创合成的多轮参考对话摘录
-│   └── after-standalone.md               # 修订后的独立交付成稿 + 5 项清单示例
+│   ├── source-chat-excerpt.md            # 原创合成的 2 轮参考对话摘录
+│   ├── after-standalone.md               # 预期独立交付正文 + 5 项清单格式示意
+│   └── blocking-migration-test.md        # 操作类任务缺步骤强制阻塞对照用例
 ├── docs/
 │   ├── assets/
-│   │   └── hero-before-after.png         # 原创 Before/After 首屏视觉对比图
+│   │   ├── hero-before-after.png         # 原创英文版 Before/After 首屏对比图
+│   │   └── hero-before-after.zh-CN.png   # 原创中文版 Before/After 首屏对比图
 │   ├── design-and-spec.md                # 完整设计原理、安全不变量与致谢
-│   └── verification-matrix.md            # 诚实跨平台验证矩阵与纯净复现指南
+│   └── verification-matrix.md            # 逐宿主验证矩阵、证据边界与 T01–T11 验收表
 ├── CHANGELOG.md                          # v0.1.0 -> v0.5.0 实战演进史
 ├── README.md                             # 英文主文档
 ├── README.zh-CN.md                       # 中文完整同步文档
@@ -178,5 +223,5 @@ standalone-doc-skill/
 ## 许可协议与致谢
 
 - 采用 [MIT License](LICENSE) 开源；本协议仅覆盖本仓库中的原创文件。
-- 方法论灵感致谢 [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md)、[`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md)、[`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md) 与 [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written)。本技能全部规则均为独立原创编写并经多轮真实盲测打磨。
-- 欢迎提交 Issue、跨宿主实测报告与边界样例 PR！
+- 方法论灵感致谢 [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md)（独立读者验证）、[`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md)（按簇去 AI 味扫描）、[`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md)（读者画像适配）与 [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written)（会话残留清理）。本技能全部规则均为独立原创编写并经多轮真实盲测打磨。
+- 欢迎提交 Issue、跨宿主实测报告与边界用例 PR！

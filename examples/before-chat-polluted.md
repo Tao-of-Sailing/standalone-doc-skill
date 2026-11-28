@@ -1,17 +1,17 @@
-# Checkout Edge Rate-Limiting Migration Plan
+# Checkout Edge Rate-Limiting: Architecture Decision & Policy
 
-Great point — I've updated this memo per our discussion above to go with **Option B**!
+Great point — I've updated this note per our discussion above to go with **Option B**!
 
 ## Why We Are Changing
 
 Compared with **Route R** from earlier, Option B moves per-tenant throttling to the edge and keeps p99 latency overhead under 4 ms. As we agreed in the previous round, our old table of mistakes from the first draft is no longer needed here.
 
-## Rollout Policy
+## Rate-Limiting Rules
 
 - Every API tenant uses a token-bucket limiter at the edge with a sustained refill baseline $\beta_0$ of 120 requests/minute and a burst cap of 240 requests.
 - Burst enforcement must honor the **Quiet Window** rule inherited from our Q3 gateway spec.
 - For background on why we dropped the Lua fallback, see `draft_notes_v2.md`.
-- Once deployed, verify that throttled requests return HTTP `429` with a `Retry-After` header.
+- After deployment, verify that throttled requests return HTTP `429` with a `Retry-After` header.
 
 ## Summary
 

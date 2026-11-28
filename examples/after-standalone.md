@@ -1,39 +1,48 @@
-# Checkout Edge Rate-Limiting Migration Plan
+<!--
+  ILLUSTRATIVE EXPECTED OUTPUT (SYNTHETIC FORMAT EXAMPLE)
+  Inputs: examples/before-chat-polluted.md + examples/source-chat-excerpt.md
+  Intended Reader: Backend engineers familiar with HTTP and rate limiting, with zero chat history.
+  Intended Task: Understand the architecture choice and rate-limiting rules, and verify post-deploy HTTP 429 response requirements.
+  Note: This file illustrates expected document structure and external checklist format — it is NOT a recorded live execution log.
+  For actual execution verification records, see docs/verification-matrix.md.
+-->
+
+# Checkout Edge Rate-Limiting: Architecture Decision & Policy
 
 ## Scope and Rationale
 
-We are migrating checkout API rate limiting from a centralized Envoy leaky-bucket limiter to **edge token-bucket middleware backed by regional Redis counters**.
+Checkout API throttling is moving from a centralized Envoy leaky-bucket limiter to **edge token-bucket middleware backed by regional Redis counters**.
 
-- **Why not centralized Envoy?** Under peak traffic, centralized leaky-bucket throttling adds ~14 ms p99 latency and creates a single regional failover bottleneck.
+- **Why not centralized Envoy?** Under peak traffic, centralized leaky-bucket throttling adds ~14 ms p99 latency and creates a single bottleneck during regional failovers.
 - **Why edge token-bucket?** It keeps added p99 latency under 4 ms and isolates traffic spikes by region.
 
 ## Enforcement Rules
 
 - **Standard limits**: Each API tenant is capped at a sustained rate of **120 requests/minute** with a burst ceiling of **240 requests**.
 - **Quiet Window exception (daily 02:00–02:05 UTC)**: During the daily settlement batch window, burst caps double to **480 requests** so scheduled batch retries do not trigger false throttling.
-- **Verification criterion**: After deployment, throttled requests must return HTTP `429` accompanied by a valid `Retry-After` header.
+- **Post-deploy response requirement**: Throttled requests must return HTTP `429` accompanied by a valid `Retry-After` header.
 
-## Scope Limitations
+## Scope Boundaries
 
-This plan covers rate-limiting enforcement rules and post-deploy verification only; it does not cover regional Redis provisioning or rollback scripts.
+This note covers architecture rationale, rate-limiting enforcement rules, and post-deploy HTTP `429` response criteria. Deployment procedures, regional Redis provisioning, and rollback scripts are outside the scope of this policy note.
 
 ---
 
-<!-- Everything below illustrates the external delivery checklist output OUTSIDE the delivered document body. -->
+### Illustrative External Delivery Notes (Format Example — Emitted Outside Document Body)
 
-### Example Delivery Notes (Emitted Outside Document Body)
+> *Note: The fields below illustrate the expected structure of the external 5-item checklist for a `Standard` tier run with polish enabled. Actual delivery status and reader details must always reflect what your host actually executed and verified.*
 
-- **Delivery Status**: `Independently Reviewed`
+- **Delivery Status (Illustrative)**: `Independently Reviewed` *(falls back to `Self-Checked, Pending Independent Review` + Minimal Review Kit if your host cannot verify an isolated blind reader)*
 - **Execution Tier**: `Standard` | **Expression Polish**: `Enabled (Plain-Spoken + De-AI)`
 - **Verifiable Revision Checklist**:
   1. **Contamination cleaned**:
-     - Removed chat opener (*"Great point — I've updated this memo per our discussion above..."*), old-draft apology (*"our old table of mistakes..."*), and chatbot sign-off (*"Let me know if you'd like..."*).
-     - **Removed orphaned symbol**: stripped vestigial symbol `β₀` (introduced once in Rollout Policy, unused elsewhere, confirmed dropped in Round 2 source log) while preserving the plain-language rate `120 requests/minute`.
-     - **Removed sourceless peripheral reference (backfill reminder)**: removed dangling citation to unattached file `draft_notes_v2.md` (Lua fallback rationale). If readers need the Lua fallback rationale, backfill a short summary directly into this doc.
+     - Removed chat opener (*"Great point — I've updated this note per our discussion above..."*), old-draft reference (*"our old table of mistakes..."*), and chatbot sign-off (*"Let me know if you'd like..."*).
+     - **Removed orphaned symbol**: stripped vestigial symbol `$\beta_0$` (introduced once inline, never referenced again, confirmed dropped in Round 2 source log) while preserving the plain-language rate `120 requests/minute`.
+     - **Removed sourceless peripheral reference (backfill reminder)**: removed dangling citation to unattached file `draft_notes_v2.md` (Lua fallback rationale). Backfill a brief rationale directly into this document if readers need it.
   2. **Context expanded & style polished**:
      - Replaced chat codenames (`Option B`, `Route R`) with explicit architecture descriptions grounded in Round 1.
      - Defined cross-material carry-over term **Quiet Window** (daily 02:00–02:05 UTC settlement batch, burst cap doubled to 480 requests) from Round 2.
      - Removed clustered AI clichés (*"isn't just X — marks a pivotal milestone"*, *"robust, seamless, scalable resilience paradigm"*, *"empowers"*).
-  3. **Blind reader verification**: `Standard` tier (`flash` reader), 1 round, isolated context verified (0 unauthorized file/search calls, no prompt truncation); all core Q&A grounded in text with 0 blocking gaps.
-  4. **Optional suggestions (non-blocking)**: Consider adding concrete Redis failover behavior and rollback steps if this memo will later serve as an on-call runbook.
-  5. **Coverage boundaries**: Source excerpt covers architecture choice, Quiet Window definition, and verification criterion; exact rollout dates and owner names were not provided in source materials.
+  3. **Blind reader verification**: *(In a live run, report the actual reader model tier, round count, isolation/transcript audit result, and prompt-truncation check — or attach the Minimal Review Kit if isolation could not be confirmed.)*
+  4. **Optional suggestions (non-blocking)**: Link to the companion deployment/rollback runbook once published so readers know where operational procedures live.
+  5. **Coverage boundaries**: Source excerpt covers architecture choice, Quiet Window definition, and HTTP `429` response criteria; exact rollout dates and owners were not supplied in source materials.

@@ -1,6 +1,8 @@
 # standalone-doc-skill
 
-**Stop shipping chat-polluted AI docs.** Turn multi-turn AI conversation drafts into standalone deliverables that strangers can read, trust, and act on — verified by a fresh, context-isolated blind reader.
+**Make AI chat drafts clear and usable to readers who never saw your chat.**
+
+Stop shipping chat-polluted docs — fill missing context from source material, explain carry-over terms and orphaned symbols, and let a fresh blind reader check standalone readability.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-SKILL.md-10b981.svg)](https://agentskills.io/)
@@ -11,9 +13,9 @@
 
 ---
 
-![Before and After comparison showing how standalone-doc-skill turns a chat-polluted AI draft into a verified standalone deliverable](docs/assets/hero-before-after.png)
+![Before and After comparison showing how standalone-doc-skill turns a chat-polluted AI draft into a clear, usable standalone document](docs/assets/hero-before-after.png)
 
-*100% original synthetic showcase authored for this repository (full runnable inputs & output in [examples/before-chat-polluted.md](examples/before-chat-polluted.md), [examples/source-chat-excerpt.md](examples/source-chat-excerpt.md), and [examples/after-standalone.md](examples/after-standalone.md)).*
+*100% synthetic format illustration showing expected structure, not a recorded live log. Full runnable inputs, expected format, and a blocking operational test case live in [examples/before-chat-polluted.md](examples/before-chat-polluted.md), [examples/source-chat-excerpt.md](examples/source-chat-excerpt.md), [examples/after-standalone.md](examples/after-standalone.md), and [examples/blocking-migration-test.md](examples/blocking-migration-test.md).*
 
 ---
 
@@ -21,91 +23,132 @@
 
 You co-write a design doc, report, or paper over 20 turns of AI chat. **To you, the final draft reads effortlessly** — because your brain fills in every decision from the past hour.
 
-**To a colleague, advisor, or client who never saw your chat, it is full of invisible potholes:**
+**To a colleague, advisor, or client who never saw your chat, it is full of hidden traps:**
 
-- **Chat residue**: *"Great point — updated per our discussion above!"* / *"Let me know if you want slides!"*
-- **Chat-only codenames**: *"Option B outperforms Route R from earlier..."*
-- **Cross-material carry-over terms**: unexplained terms inherited from a previous document the reader never received.
-- **Orphaned symbols**: a variable like `β₀` introduced once inline from an abandoned derivation and never referenced again.
-- **Dangling private references**: citations to unattached files like `draft_notes_v2.md`.
-- **AI writing clichés**: *"isn't just X — marks a pivotal milestone in a robust, seamless, scalable paradigm"*.
+- **Undefined chat codenames**: *"Option B outperforms Route R from earlier..."*
+- **Cross-material carry-over terms**: unexplained terms like `Quiet Window` inherited from a prior document the reader never received.
+- **Unattached private references & orphaned symbols**: citations to missing files (`draft_notes_v2.md`) or a variable (`β₀`) defined once inline and never used again.
+- **Chat residue & AI clichés**: *"Great point — updated per our discussion!"*, *"marks a pivotal milestone in a robust, seamless paradigm"*, *"Let me know if you'd like slides!"*.
 
-Asking an AI to *"please polish this"* fixes grammar — **not context blindness**. Worse, a model that just read your whole chat shares your blind spots, or silently hallucinates plausible-sounding explanations to paper over missing sources.
+Asking an AI to *"polish this"* improves phrasing — **not context blindness**. A model that just read your whole chat shares your blind spots, or may invent plausible-sounding explanations when sources are missing.
 
 ---
 
-## Why Not Just "Polish" or a Pure De-AI Prompt?
+## How It Compares to Generic Polishing & Style-Only Tools
 
-| Capability | Generic *"Polish This"* Prompt | Pure De-AI Style Tool (e.g. `humanizer`) | `standalone-doc-skill` |
+| Focus Area | Generic *"Polish This"* Prompt | Style-Focused De-AI Skill (e.g., [`blader/humanizer`](https://github.com/blader/humanizer)) | `standalone-doc-skill` |
 | --- | --- | --- | --- |
-| Strips conversational wrappers & AI clichés | Partially | **Yes** | **Yes** (optional cluster-based polish, off unless opted in) |
-| Expands chat codenames & prior-doc carry-over terms from sources | Often guesses or skips | No | **Yes** (strictly source-grounded; pauses on missing core terms) |
-| Catches orphaned symbols & dangling unattached files | Rarely | No | **Yes** (bidirectional audit + explicit backfill checklist) |
-| Protects operational steps, formulas & scope caveats | Often drops caveats | Mostly | **Yes** (4 fidelity redlines + operational non-downgrade rule) |
-| Stops before guessing reader, purpose, tier, or style | Usually jumps straight in | Usually jumps straight in | **Yes** (Step 0 Hard-Stop Gate printed verbatim in visible text) |
-| Verifies standalone readability with **zero chat history** | No (self-blindness) | No | **Yes** (fresh context-isolated blind reader + truncation guard) |
+| Primary scope | Surface grammar, clarity, and phrasing | Detecting and removing AI writing telltales & prose clichés | Making multi-turn drafts readable and usable without chat history |
+| Chat codenames & prior-doc carry-over terms | Depends on ad-hoc prompting | Outside core focus (prose style) | Expands strictly from supplied sources; pauses on missing core terms |
+| Orphaned symbols & dangling unattached files | Rarely audited systematically | Outside core focus | Bidirectional audit + explicit backfill reminder in external checklist |
+| Operational steps, formulas & scope caveats | May soften or drop caveats | Focuses on voice rather than task-blocking gaps | Enforces 4 fidelity redlines + blocks missing operational steps (never shrinks task) |
+| Intake alignment before rewriting | Often starts rewriting immediately | Typically rewrites directly on input | Step 0 Hard-Stop Gate confirms 4 inputs verbatim in visible text when omitted |
+| Context-isolated blind reader check | Same-session self-check | Single-pass prose edit | Fresh zero-history reader (or honest Minimal Review Kit when isolation is unavailable) |
+
+*(Comparison reflects primary documented scope as of `blader/humanizer` `SKILL.md` and `standalone-doc-skill` `v0.5.0`; both can complement each other, and our optional polish guide draws inspiration from `blader/humanizer`.)*
 
 ---
 
 ## What It Is & What You Provide
 
-`standalone-doc-skill` is a **pure Markdown Agent Skill** ([SKILL.md](SKILL.md) + on-demand [references/humanize-plain-style.md](references/humanize-plain-style.md)). It bundles **no executables, no external paid APIs, no MCP servers, and no host-specific plugins**.
+`standalone-doc-skill` is a **pure Markdown Agent Skill** ([SKILL.md](SKILL.md) + on-demand [references/humanize-plain-style.md](references/humanize-plain-style.md)). It bundles **no binaries, no paid external APIs, no MCP servers, and no host-specific plugins**.
 
 | You Provide | What `standalone-doc-skill` Produces |
 | --- | --- |
-| An existing draft (Markdown, plain text, pasted chat draft, or non-editable PDF/PPT) | A non-destructive revised deliverable (`<name>.reviewed.<ext>`, or `<name>.reviewed.md` for PDF/PPT, or a clean copyable chat block) |
-| Optional source materials (conversation logs, prior reference docs, notes) | Source-grounded definitions, carry-over term explanations, and cross-section symbol bridges — with zero fabrication |
-| Answers to the 4 Step-0 intake inputs (reader, purpose, tier, polish toggle) | An honest 3-way **Delivery Status** (`Independently Reviewed`, `Self-Checked, Pending Independent Review`, or `Draft with Blocking Gaps`) + a **5-Item Verifiable Revision Checklist** outside the body |
+| An existing draft (Markdown, plain text, pasted chat draft, or non-editable PDF/PPT) | A non-destructive revised deliverable (`<name>.reviewed.<ext>`, `<name>.reviewed.md` for PDF/PPT, or a clean copyable chat block) |
+| Optional valid sources (conversation logs, prior reference docs, notes) | Source-grounded definitions, carry-over term explanations, and symbol bridges under a strict no-fabrication rule |
+| 4 intake inputs (reader profile, reading purpose, execution tier, polish toggle) | An honest 3-way **Delivery Status** (`Independently Reviewed`, `Self-Checked, Pending Independent Review`, or `Draft with Blocking Gaps`) + a **5-Item Verifiable Revision Checklist** outside the body |
 
-**Honest Scope Notes:**
-- **Zero extra runtime cost beyond your AI client**: no paid third-party APIs or local binaries are required; normal LLM token usage from your chosen AI host/account still applies.
-- **Not a from-scratch writer or visual designer**: it reviews and revises existing drafts; for PDF/PPT drafts without editable source files, it outputs clean Markdown and explicitly flags original figures/layout for manual backfill.
-- **Works in any language**: `SKILL.md` is authored in concise English with both English and Chinese trigger examples, and enforces outputting all questions, revisions, and checklists strictly in the user's and draft's language.
+**Scope & Honesty Notes:**
+- **No extra runtime dependencies or API fees**: your normal AI client/LLM account usage still applies. (If you install via `npx skills`, the Skills CLI tool itself requires Node.js `>= 22.20.0`.)
+- **Not a from-scratch writer or layout tool**: it reviews existing drafts; for PDF/PPT drafts without editable sources, it outputs Markdown and flags original figures/layout for manual backfill.
+- **What `Independently Reviewed` means**: it certifies scoped comprehension and internal/source-consistency review under verified isolation — not an absolute guarantee of factual, academic, or production correctness, nor that an LLM can never err.
+- **Language mirroring**: `SKILL.md` is authored in English with both English and Chinese residue/de-AI examples and instructs the agent to ask questions, revise, and report strictly in the user's and draft's language.
 
 ---
 
-## Quickstart (30 Seconds)
+## Quickstart (Install & Try in 60 Seconds)
 
-### 1. Install into Your Coding Agent
+`standalone-doc-skill` uses the **same skill rules across hosts**; discovery paths, file access, blind-reader isolation capability, and highest reachable review status depend on the host (see [docs/verification-matrix.md](docs/verification-matrix.md)).
 
-Works identically across **Antigravity**, **Codex**, **Claude Code**, **Cursor**, **Gemini CLI**, and **OpenCode** (using your host's project or global skills directory, e.g. `.agents/skills/` or `.claude/skills/`):
+### 1. Install (Choose One)
+
+#### Option A — Skills CLI (`npx skills`, Project-Level, Recommended)
+Requires Node.js `>= 22.20.0` for the CLI tool (verified with `skills` v1.9.1; copies `SKILL.md`, `references/`, and `examples/` into `./.agents/skills/standalone-doc-skill/`):
+
+```bash
+# Install into the current project
+npx skills add Tao-of-Sailing/standalone-doc-skill --skill standalone-doc-skill
+
+# Update later
+npx skills update standalone-doc-skill -p
+
+# Uninstall (removes only this skill directory)
+npx skills remove standalone-doc-skill
+```
+
+#### Option B — Git Clone (No Node.js Needed)
 
 **macOS / Linux (Bash / Zsh):**
 ```bash
 # Project-level install (Antigravity / Codex / OpenCode / Agent Skills spec)
 mkdir -p .agents/skills
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git .agents/skills/standalone-doc-skill
+# Update:    git -C .agents/skills/standalone-doc-skill pull --ff-only
+# Uninstall: rm -rf .agents/skills/standalone-doc-skill
 
 # Or Claude Code user-level install
 mkdir -p ~/.claude/skills
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git ~/.claude/skills/standalone-doc-skill
+# Update:    git -C ~/.claude/skills/standalone-doc-skill pull --ff-only
+# Uninstall: rm -rf ~/.claude/skills/standalone-doc-skill
 ```
 
 **Windows (PowerShell):**
 ```powershell
-# Project-level install (Antigravity / Codex / OpenCode / Agent Skills spec)
+# Project-level install
 New-Item -ItemType Directory -Force -Path ".agents\skills" | Out-Null
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git ".agents\skills\standalone-doc-skill"
+# Update:    git -C ".agents\skills\standalone-doc-skill" pull --ff-only
+# Uninstall: Remove-Item -Recurse -Force ".agents\skills\standalone-doc-skill"
 
 # Or Claude Code user-level install
 New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills" | Out-Null
 git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git "$HOME\.claude\skills\standalone-doc-skill"
+# Update:    git -C "$HOME\.claude\skills\standalone-doc-skill" pull --ff-only
+# Uninstall: Remove-Item -Recurse -Force "$HOME\.claude\skills\standalone-doc-skill"
 ```
 
-> **Using ChatGPT or Claude Web UI (no CLI)?** Copy [SKILL.md](SKILL.md) directly into your Project Instructions or Custom GPT instructions (and attach [references/humanize-plain-style.md](references/humanize-plain-style.md) if you want optional polish). Because plain web chat cannot spawn isolated subagents, the skill gracefully degrades to emitting a ready-to-paste **Minimal Review Kit** (`Self-Checked, Pending Independent Review`) that you can drop into a fresh chat window.
+#### Option C — GitHub Release `.skill` Package
+Download [`standalone-doc-skill-v0.5.0.skill`](https://github.com/Tao-of-Sailing/standalone-doc-skill/releases/tag/v0.5.0) (a validated ZIP bundle containing `SKILL.md` + `references/humanize-plain-style.md`).
+- *Note*: Direct one-click `.skill` import depends on your host; unzipping it into `.agents/skills/` or `~/.claude/skills/` works anywhere. Because `.skill` packages only the runtime skill files (not `examples/`), download [before-chat-polluted.md](examples/before-chat-polluted.md) and [source-chat-excerpt.md](examples/source-chat-excerpt.md) separately if you want to run the sample below.
 
-### 2. Trigger with Natural Language (Universal Entry)
+#### Option D — Web Chat UIs (ChatGPT / Claude Web, No CLI)
+- **Important limit**: `SKILL.md` is ~20,500 characters, which exceeds OpenAI's **8,000-character** instructions cap on ChatGPT Projects and Custom GPTs. Do **not** paste the whole file into the Instructions box.
+- **Recommended Web workflow**: Upload [SKILL.md](SKILL.md) (and [references/humanize-plain-style.md](references/humanize-plain-style.md) if you want optional polish) as a **Project / Knowledge file** (or attach directly in a normal chat), then add one short instruction: *"Follow all rules in the attached `SKILL.md`, including Step 0."*
+- Because plain web chats cannot spawn context-isolated subagents, the skill outputs a **Minimal Review Kit** (`Self-Checked, Pending Independent Review`) that you can paste into a fresh blank chat for manual blind review.
 
-Start a fresh session (or run right at the end of the chat where you drafted the doc) and send:
+---
+
+### 2. Immediate First Run (Working Directory: Your Project Root)
+
+After **project-level install** (Option A or B), run from your **project root** (where `.agents/skills/standalone-doc-skill/` exists) with all 4 inputs provided so you see the full result immediately on Turn 1:
 
 ```text
-Please review and revise examples/before-chat-polluted.md using examples/source-chat-excerpt.md as reference material, so someone who never saw our chat can read and act on it independently.
+Use standalone-doc-skill.
+Draft: .agents/skills/standalone-doc-skill/examples/before-chat-polluted.md
+Source: .agents/skills/standalone-doc-skill/examples/source-chat-excerpt.md
+Target reader: Backend engineers familiar with HTTP and rate limiting who never saw the chat.
+Reading task: Understand the architecture choice and rate-limiting rules, and verify post-deploy HTTP 429 response requirements.
+Tier: Standard.
+Polish: Off.
+Keep the original file and save a separate reviewed file.
+If isolated blind review cannot be verified in this host, output a Minimal Review Kit and mark as Self-Checked.
 ```
 
-*(On hosts that support explicit skill mentions such as Codex, you can optionally prefix with `$standalone-doc-skill`.)*
-
-**What happens next (Step 0 Hard Stop):**
-Because reader profile, reading purpose, execution tier, and polish mode were not specified, the agent **stops immediately** and asks all 4 missing items in one short visible numbered list — never silently guessing or prematurely rewriting your document.
+- **Using Claude Code user-level install?** Replace `.agents/skills/standalone-doc-skill/examples/...` with `~/.claude/skills/standalone-doc-skill/examples/...` (Windows: `$HOME\.claude\skills\standalone-doc-skill\examples\...`).
+- **Using inside a clone of this repo itself?** Use `examples/before-chat-polluted.md` and `examples/source-chat-excerpt.md`.
+- **In daily use, you don't have to type all 4 inputs**: omit reader, task, tier, or polish and **Step 0's Hard-Stop Gate** pauses immediately and asks all missing items in one short numbered list. Want to test the missing-input gate or the operational blocking guardrail? See [docs/verification-matrix.md](docs/verification-matrix.md) and [examples/blocking-migration-test.md](examples/blocking-migration-test.md).
 
 ---
 
@@ -132,22 +175,22 @@ flowchart TD
 
 ### Three Execution Tiers
 
-| Tier | Best For | Reference Strategy | Blind Reader | Highest Status |
+| Tier | Best For | Reference Strategy | Blind Reader | Highest Reachable Status |
 | --- | --- | --- | --- | --- |
 | **`Fast`** | Quick notes, internal syncs | Final-draft round + targeted lookup | Skipped (emits Minimal Review Kit) | `Self-Checked, Pending Independent Review` |
-| **`Standard`** *(Recommended)* | Specs, reports, team docs | Final round baseline + targeted early-round lookup | 1 round with lighter/faster model (e.g. `flash`); Round 2 only if blockers fixed | `Independently Reviewed` |
+| **`Standard`** *(Recommended)* | Specs, reports, team docs | Final round baseline + targeted early-round lookup | 1 round (prefers faster/lighter model when supported); Round 2 only after fixing blockers | `Independently Reviewed` |
 | **`Deep`** | Papers, major theories, external docs | Full read of all reference rounds | 1–2 rounds with peer high-reasoning model | `Independently Reviewed` |
 
 ---
 
-## Honest Compatibility & Verification
+## Verification & Compatibility Summary
 
-We separate hosts **verified end-to-end** from hosts that are **specification-compatible** (see full details and clean-room verification steps in [docs/verification-matrix.md](docs/verification-matrix.md)):
+We distinguish **Maintainer Self-Tested**, **Publicly Verifiable Run Records**, and **Spec-Compatible (Untested)** hosts — full host-by-host breakdown (install paths, dates, models, isolation limits, and manual test suite T01–T11) lives in [docs/verification-matrix.md](docs/verification-matrix.md):
 
-- **Verified End-to-End**: **Antigravity** (soft isolation + transcript audit), **Codex** (auto-discovery + Step-0 hard stop + full review), **ChatGPT / Claude Web UI** (Step-0 hard stop & minimal review kit fallback).
-- **Spec-Compatible (Community Reports Welcome)**: **Claude Code**, **Cursor**, **Gemini CLI**, **OpenCode** — pure Markdown following the Agent Skills spec with zero vendor lock-in.
+- **Verified (Maintainer Self-Tests)**: **Antigravity** (soft isolation + transcript audit), **Codex** (project discovery + Step 0 gate + full workflow), **Skills CLI (`npx skills` v1.9.1)** (`list`, `add`, `update`, `remove` verified in clean temp project), **ChatGPT Web** (intake gate & 8,000-char instruction cap verified).
+- **Spec-Compatible (Untested Directly by Maintainer)**: **Claude Code**, **Cursor**, **Gemini CLI**, **OpenCode** — pure Markdown following the Agent Skills spec. Community test reports welcome!
 
-For deep design details, isolation verification rules, and how real blind tests shaped `v0.1.0 → v0.5.0`, see [docs/design-and-spec.md](docs/design-and-spec.md) and [CHANGELOG.md](CHANGELOG.md).
+For full methodology, isolation invariants, and how real-world blind tests shaped `v0.1.0 → v0.5.0`, see [docs/design-and-spec.md](docs/design-and-spec.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -159,14 +202,16 @@ standalone-doc-skill/
 ├── references/
 │   └── humanize-plain-style.md           # Progressive-disclosure polish manual (loaded only if opted in)
 ├── examples/
-│   ├── before-chat-polluted.md           # Synthetic chat-polluted input draft
-│   ├── source-chat-excerpt.md            # Synthetic multi-turn reference log
-│   └── after-standalone.md               # Expected standalone output + 5-item checklist
+│   ├── before-chat-polluted.md           # Synthetic chat-polluted draft input
+│   ├── source-chat-excerpt.md            # Synthetic 2-round reference log
+│   ├── after-standalone.md               # Illustrative expected output + 5-item checklist format
+│   └── blocking-migration-test.md        # Blocking operational-task guardrail test case
 ├── docs/
 │   ├── assets/
-│   │   └── hero-before-after.png         # Original Before/After showcase visual
+│   │   ├── hero-before-after.png         # Original English Before/After showcase visual
+│   │   └── hero-before-after.zh-CN.png   # Original Chinese Before/After showcase visual
 │   ├── design-and-spec.md                # Full methodology, invariants & credits
-│   └── verification-matrix.md            # Honest multi-agent & OS matrix + clean-room test guide
+│   └── verification-matrix.md            # Host matrix, evidence boundaries & T01–T11 acceptance tests
 ├── CHANGELOG.md                          # Real-world iteration history (v0.1.0 -> v0.5.0)
 ├── README.md                             # English README (primary)
 ├── README.zh-CN.md                       # Chinese README (full parity)
@@ -178,5 +223,5 @@ standalone-doc-skill/
 ## License & Acknowledgments
 
 - Licensed under the [MIT License](LICENSE). The repository `LICENSE` applies solely to original files in this repository.
-- Methodologically inspired by [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md), [`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md), [`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md), and [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written). All rules in this skill are independently authored and iteratively battle-tested.
-- Built and refined with continuous real-session observation workflows; contributions, cross-host test reports, and edge-case PRs are welcome!
+- Methodologically inspired by [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md) (independent reader testing), [`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md) (cluster-based de-AI rules), [`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md) (audience calibration), and [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written) (conversational-residue cleanup). All rules here are independently authored and iteratively refined.
+- Issues, cross-host verification reports, and PRs are welcome!
