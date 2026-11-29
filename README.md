@@ -1,13 +1,22 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/banners/banner-standalone-doc-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/banners/banner-standalone-doc-light.png" />
+    <img alt="standalone-doc-skill · 航道 Tao.S" src="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/banners/banner-standalone-doc-light.png" width="100%" />
+  </picture>
+</p>
+
 # standalone-doc-skill
 
 **Make AI chat drafts clear and usable to readers who never saw your chat.**
 
 Stop shipping chat-polluted docs — fill missing context from source material, explain carry-over terms and orphaned symbols, and let a fresh blind reader check standalone readability.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-SKILL.md-10b981.svg)](https://agentskills.io/)
-[![Version](https://img.shields.io/badge/version-0.5.0-6366f1.svg)](CHANGELOG.md)
-[![Dependencies](https://img.shields.io/badge/runtime_dependencies-none-slate.svg)](#what-it-is-and-what-you-provide)
+[![航道 Tao.S](https://img.shields.io/badge/%E8%88%AA%E9%81%93-Tao.S-C88A3B?style=flat-square&labelColor=1D2F38)](https://github.com/Tao-of-Sailing)
+[![License: MIT](https://img.shields.io/badge/License-MIT-586B72?style=flat-square&labelColor=1D2F38)](LICENSE)
+[![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-SKILL.md-5C95A8?style=flat-square&labelColor=1D2F38)](https://agentskills.io/)
+[![Version](https://img.shields.io/badge/version-0.5.0-586B72?style=flat-square&labelColor=1D2F38)](CHANGELOG.md)
+[![Dependencies](https://img.shields.io/badge/runtime_dependencies-none-5C95A8?style=flat-square&labelColor=1D2F38)](#what-it-is-and-what-you-provide)
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -225,3 +234,29 @@ standalone-doc-skill/
 - Licensed under the [MIT License](LICENSE). The repository `LICENSE` applies solely to original files in this repository.
 - Methodologically inspired by [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md) (independent reader testing), [`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md) (cluster-based de-AI rules), [`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md) (audience calibration), and [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written) (conversational-residue cleanup). All rules here are independently authored and iteratively refined.
 - Issues, cross-host verification reports, and PRs are welcome!
+
+---
+
+<table width="100%">
+  <tr>
+    <td align="left" valign="middle">
+      <a href="https://github.com/Tao-of-Sailing">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/logo/logo-icon-inverse.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/logo/logo-icon.svg" />
+          <img alt="航道 Tao.S" src="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/logo/logo-icon.svg" width="26" align="absmiddle" />
+        </picture>
+      </a>
+      &nbsp;<strong>航道 Tao.S</strong> · 顺风轻舵，自然而为。 · <em>Light on the helm, moving with the wind.</em>
+    </td>
+    <td align="right" valign="middle" width="210">
+      <a href="https://github.com/Tao-of-Sailing">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/signature/signature-inverse.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/signature/signature-primary.svg" />
+          <img alt="Tao.S 航道签名" src="https://raw.githubusercontent.com/Tao-of-Sailing/Tao-of-Sailing/main/assets/signature/signature-primary.svg" width="184" />
+        </picture>
+      </a>
+    </td>
+  </tr>
+</table>
