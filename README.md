@@ -10,12 +10,12 @@
 
 **Make AI chat drafts clear and usable to readers who never saw your chat.**
 
-Stop shipping chat-polluted docs — fill missing context from source material, explain carry-over terms and orphaned symbols, and let a fresh blind reader check standalone readability.
+Stop shipping chat-polluted docs — fill missing context from source material, explain carry-over terms and orphaned symbols, optionally reshape dense structure or clean defensive/AI phrasing, and let a fresh blind reader check standalone readability.
 
 [![航道 Tao.S](https://img.shields.io/badge/%E8%88%AA%E9%81%93-Tao.S-C88A3B?style=flat-square&labelColor=1D2F38)](https://github.com/Tao-of-Sailing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-586B72?style=flat-square&labelColor=1D2F38)](LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Agent_Skills-SKILL.md-5C95A8?style=flat-square&labelColor=1D2F38)](https://agentskills.io/)
-[![Version](https://img.shields.io/badge/version-0.5.0-586B72?style=flat-square&labelColor=1D2F38)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-586B72?style=flat-square&labelColor=1D2F38)](CHANGELOG.md)
 [![Dependencies](https://img.shields.io/badge/runtime_dependencies-none-5C95A8?style=flat-square&labelColor=1D2F38)](#what-it-is-and-what-you-provide)
 
 **English** | [简体中文](README.zh-CN.md)
@@ -50,23 +50,25 @@ Asking an AI to *"polish this"* improves phrasing — **not context blindness**.
 | Primary scope | Surface grammar, clarity, and phrasing | Detecting and removing AI writing telltales & prose clichés | Making multi-turn drafts readable and usable without chat history |
 | Chat codenames & prior-doc carry-over terms | Depends on ad-hoc prompting | Outside core focus (prose style) | Expands strictly from supplied sources; pauses on missing core terms |
 | Orphaned symbols & dangling unattached files | Rarely audited systematically | Outside core focus | Bidirectional audit + explicit backfill reminder in external checklist |
+| Dense ordering & abstract math/mechanisms | May alter formulas or invent analogies | Keeps source sequence intact | Optional **`Reshape`** mode reorders by reader dependency & adds conservative, arithmetic-checked labeled toy examples |
+| Defensive filler & hedged prose | Often adds polite disclaimers | Strips AI clichés across prose | Optional **`Polish`** strips AI clichés + defensive hedges while strictly enforcing genre-aware `Zero Boundary Loss` |
 | Operational steps, formulas & scope caveats | May soften or drop caveats | Focuses on voice rather than task-blocking gaps | Enforces 4 fidelity redlines + blocks missing operational steps (never shrinks task) |
-| Intake alignment before rewriting | Often starts rewriting immediately | Typically rewrites directly on input | Step 0 Hard-Stop Gate confirms 4 inputs verbatim in visible text when omitted |
-| Context-isolated blind reader check | Same-session self-check | Single-pass prose edit | Fresh zero-history reader (or honest Minimal Review Kit when isolation is unavailable) |
+| Intake alignment before rewriting | Often starts rewriting immediately | Typically rewrites directly on input | Step 0 Hard-Stop Gate confirms 4 orthogonal inputs verbatim in visible text when omitted |
+| Context-isolated blind reader check | Same-session self-check | Single-pass prose edit | Fresh zero-history reader with transfer checks (or Minimal Review Kit with self-check questions) |
 
-*(Comparison reflects primary documented scope as of `blader/humanizer` `SKILL.md` and `standalone-doc-skill` `v0.5.0`; both can complement each other, and our optional polish guide draws inspiration from `blader/humanizer`.)*
+*(Comparison reflects primary documented scope as of `blader/humanizer` `SKILL.md` and `standalone-doc-skill` `v0.6.0`; complementary skills can pair together, and our optional polish manual draws inspiration from [`blader/humanizer`](https://github.com/blader/humanizer) and [`Kiterlin/anti-defensive-writing`](https://github.com/Kiterlin/anti-defensive-writing).)*
 
 ---
 
 ## What It Is & What You Provide
 
-`standalone-doc-skill` is a **pure Markdown Agent Skill** ([SKILL.md](SKILL.md) + on-demand [references/humanize-plain-style.md](references/humanize-plain-style.md)). It bundles **no binaries, no paid external APIs, no MCP servers, and no host-specific plugins**.
+`standalone-doc-skill` is a **pure Markdown Agent Skill** ([SKILL.md](SKILL.md) + two on-demand guides: [references/humanize-plain-style.md](references/humanize-plain-style.md) and [references/comprehension-and-examples.md](references/comprehension-and-examples.md)). It bundles **no binaries, no paid external APIs, no MCP servers, and no host-specific plugins**.
 
 | You Provide | What `standalone-doc-skill` Produces |
 | --- | --- |
 | An existing draft (Markdown, plain text, pasted chat draft, or non-editable PDF/PPT) | A non-destructive revised deliverable (`<name>.reviewed.<ext>`, `<name>.reviewed.md` for PDF/PPT, or a clean copyable chat block) |
-| Optional valid sources (conversation logs, prior reference docs, notes) | Source-grounded definitions, carry-over term explanations, and symbol bridges under a strict no-fabrication rule |
-| 4 intake inputs (reader profile, reading purpose, execution tier, polish toggle) | An honest 3-way **Delivery Status** (`Independently Reviewed`, `Self-Checked, Pending Independent Review`, or `Draft with Blocking Gaps`) + a **5-Item Verifiable Revision Checklist** outside the body |
+| Optional valid sources (conversation logs, prior reference docs, notes) | Source-grounded definitions, carry-over term explanations, symbol bridges, and (only in `Reshape` modes) labeled toy examples under strict no-fabrication bounds |
+| 4 intake inputs (reader profile, reading purpose, execution tier, and 4-mode Q4 polish/reshape switch) | An honest 3-way **Delivery Status** (`Independently Reviewed`, `Self-Checked, Pending Independent Review`, or `Draft with Blocking Gaps`) + a **5-Item Verifiable Revision Checklist** splitting `Fidelity` / `Comprehension` / `Visual & Static Export` checks |
 
 **Scope & Honesty Notes:**
 - **No extra runtime dependencies or API fees**: your normal AI client/LLM account usage still applies. (If you install via `npx skills`, the Skills CLI tool itself requires Node.js `>= 22.20.0`.)
@@ -129,13 +131,13 @@ git clone https://github.com/Tao-of-Sailing/standalone-doc-skill.git "$HOME\.cla
 ```
 
 #### Option C — GitHub Release `.skill` Package
-Download [`standalone-doc-skill-v0.5.0.skill`](https://github.com/Tao-of-Sailing/standalone-doc-skill/releases/tag/v0.5.0) (a validated ZIP bundle containing `SKILL.md` + `references/humanize-plain-style.md`).
+Download [`standalone-doc-skill-v0.6.0.skill`](https://github.com/Tao-of-Sailing/standalone-doc-skill/releases/tag/v0.6.0) (a validated ZIP bundle containing `SKILL.md` + both files under `references/`).
 - *Note*: Direct one-click `.skill` import depends on your host; unzipping it into `.agents/skills/` or `~/.claude/skills/` works anywhere. Because `.skill` packages only the runtime skill files (not `examples/`), download [before-chat-polluted.md](examples/before-chat-polluted.md) and [source-chat-excerpt.md](examples/source-chat-excerpt.md) separately if you want to run the sample below.
 
 #### Option D — Web Chat UIs (ChatGPT / Claude Web, No CLI)
-- **Important limit**: `SKILL.md` is ~20,500 characters, which exceeds OpenAI's **8,000-character** instructions cap on ChatGPT Projects and Custom GPTs. Do **not** paste the whole file into the Instructions box.
-- **Recommended Web workflow**: Upload [SKILL.md](SKILL.md) (and [references/humanize-plain-style.md](references/humanize-plain-style.md) if you want optional polish) as a **Project / Knowledge file** (or attach directly in a normal chat), then add one short instruction: *"Follow all rules in the attached `SKILL.md`, including Step 0."*
-- Because plain web chats cannot spawn context-isolated subagents, the skill outputs a **Minimal Review Kit** (`Self-Checked, Pending Independent Review`) that you can paste into a fresh blank chat for manual blind review.
+- **Important limit**: `SKILL.md` is `22,700` characters, which exceeds OpenAI's **8,000-character** instructions cap on ChatGPT Projects and Custom GPTs. Do **not** paste the whole file into the Instructions box.
+- **Recommended Web workflow**: Upload [SKILL.md](SKILL.md) (plus [references/humanize-plain-style.md](references/humanize-plain-style.md) for expression polish and/or [references/comprehension-and-examples.md](references/comprehension-and-examples.md) for comprehension reshaping) as a **Project / Knowledge file** (or attach directly in a normal chat), then add one short instruction: *"Follow all rules in the attached `SKILL.md`, including Step 0."*
+- Because plain web chats cannot spawn context-isolated subagents, the skill outputs a **Minimal Review Kit** (`Self-Checked, Pending Independent Review`) with 3–4 answer-free comprehension questions that you can paste into a fresh blank chat for manual blind review.
 
 ---
 
@@ -150,14 +152,14 @@ Source: .agents/skills/standalone-doc-skill/examples/source-chat-excerpt.md
 Target reader: Backend engineers familiar with HTTP and rate limiting who never saw the chat.
 Reading task: Understand the architecture choice and rate-limiting rules, and verify post-deploy HTTP 429 response requirements.
 Tier: Standard.
-Polish: Off.
+Polish & Reshape Mode: 1) Off.
 Keep the original file and save a separate reviewed file.
 If isolated blind review cannot be verified in this host, output a Minimal Review Kit and mark as Self-Checked.
 ```
 
 - **Using Claude Code user-level install?** Replace `.agents/skills/standalone-doc-skill/examples/...` with `~/.claude/skills/standalone-doc-skill/examples/...` (Windows: `$HOME\.claude\skills\standalone-doc-skill\examples\...`).
 - **Using inside a clone of this repo itself?** Use `examples/before-chat-polluted.md` and `examples/source-chat-excerpt.md`.
-- **In daily use, you don't have to type all 4 inputs**: omit reader, task, tier, or polish and **Step 0's Hard-Stop Gate** pauses immediately and asks all missing items in one short numbered list. Want to test the missing-input gate or the operational blocking guardrail? See [docs/verification-matrix.md](docs/verification-matrix.md) and [examples/blocking-migration-test.md](examples/blocking-migration-test.md).
+- **In daily use, you don't have to type all 4 inputs**: omit reader, task, tier, or Q4 mode and **Step 0's Hard-Stop Gate** pauses immediately and asks all missing items in one short numbered list. Want to test the missing-input gate or the operational blocking guardrail? See [docs/verification-matrix.md](docs/verification-matrix.md) and [examples/blocking-migration-test.md](examples/blocking-migration-test.md).
 
 ---
 
@@ -169,15 +171,19 @@ flowchart TD
     B -->|"Any input missing"| B1["STOP: print numbered questions in visible text & wait"]
     B1 --> B
     B -->|"All 4 confirmed (or explicit defaults)"| C["Step 1–2: Read draft/sources, clean chat residue, carry-over terms & orphaned symbols"]
-    C --> D{"Optional Polish enabled?"}
-    D -->|"Yes"| E["Load references/humanize-plain-style.md (4 fidelity redlines)"]
-    D -->|"No"| F["Step 3: Fidelity & symbol consistency check"]
-    E --> F
+    C --> D{"Step 0 Q4 Mode?"}
+    D -->|"1) Off"| F["Step 3: Local edits + fidelity & symbol check"]
+    D -->|"2) Polish Only"| E2["Load humanize-plain-style.md (anti-defensive + de-AI, lock order)"]
+    D -->|"3) Reshape Only"| E3["Load comprehension-and-examples.md (dependency order + labeled toy math)"]
+    D -->|"4) Reshape + Polish"| E4["Load both guides (Reshape first, then Polish)"]
+    E2 --> F
+    E3 --> F
+    E4 --> F
     F --> G{"Execution tier?"}
-    G -->|"Fast"| H["Deliver text + Minimal Review Kit (Pending Review)"]
-    G -->|"Standard / Deep"| I["Step 4: Fresh context-isolated blind reader (snapshot fallback >20k chars)"]
+    G -->|"Fast"| H["Deliver text + Minimal Review Kit (3–4 check questions)"]
+    G -->|"Standard / Deep"| I["Step 4: Fresh context-isolated blind reader (transfer checks; snapshot >20k chars)"]
     I --> J{"Blocking gaps remain?"}
-    J -->|"No (or Round 2 clear -> Freeze)"| K["Step 5: Deliver frozen text + 5-item verifiable checklist"]
+    J -->|"No (or Round 2 clear -> Freeze)"| K["Step 5: Deliver frozen text + 5-item checklist (3-axis verification split)"]
     J -->|"Yes, source-backed & <2 rounds"| C
     J -->|"Missing sources or 2 rounds hit"| L["Deliver as Draft with Blocking Gaps + focused questions"]
 ```
@@ -186,7 +192,7 @@ flowchart TD
 
 | Tier | Best For | Reference Strategy | Blind Reader | Highest Reachable Status |
 | --- | --- | --- | --- | --- |
-| **`Fast`** | Quick notes, internal syncs | Final-draft round + targeted lookup | Skipped (emits Minimal Review Kit) | `Self-Checked, Pending Independent Review` |
+| **`Fast`** | Quick notes, internal syncs | Final-draft round + targeted lookup | Skipped (emits Minimal Review Kit with 3–4 check questions) | `Self-Checked, Pending Independent Review` |
 | **`Standard`** *(Recommended)* | Specs, reports, team docs | Final round baseline + targeted early-round lookup | 1 round (prefers faster/lighter model when supported); Round 2 only after fixing blockers | `Independently Reviewed` |
 | **`Deep`** | Papers, major theories, external docs | Full read of all reference rounds | 1–2 rounds with peer high-reasoning model | `Independently Reviewed` |
 
@@ -194,12 +200,13 @@ flowchart TD
 
 ## Verification & Compatibility Summary
 
-We distinguish **Maintainer Self-Tested**, **Publicly Verifiable Run Records**, and **Spec-Compatible (Untested)** hosts — full host-by-host breakdown (install paths, dates, models, isolation limits, and manual test suite T01–T11) lives in [docs/verification-matrix.md](docs/verification-matrix.md):
+Following **航道 Tao.S** conventions, we strictly separate **Maintainer Self-Tested**, **Publicly Verifiable Run Records**, and **Spec-Compatible (Untested)** hosts — full host-by-host breakdown (install paths, dates, models, isolation limits, and manual test suite T01–T15) lives in [docs/verification-matrix.md](docs/verification-matrix.md):
 
-- **Verified (Maintainer Self-Tests)**: **Antigravity** (soft isolation + transcript audit), **Codex** (project discovery + Step 0 gate + full workflow), **Skills CLI (`npx skills` v1.9.1)** (`list`, `add`, `update`, `remove` verified in clean temp project), **ChatGPT Web** (intake gate & 8,000-char instruction cap verified).
+- **Verified on `v0.6.0` (Antigravity, 2026-11-30)**: Verified across 5 isolated subagent runs covering 10 test cases (`T02, T03, T05, T06, T07, T08, T12, T13, T14, T15`) — including `Q4 = 1) Off` reference isolation (`0` reference reads), SOP blocking-gap safety under anti-defensive polish, formal-tone `Reshape Only`, full `Reshape + Polish` with `0`-read isolated blind reader transfer checks, and `validate-skill-bundle.py --pack` (`0` errors). *(Note: `T04, T09, T10` have not yet been re-run on `v0.6.0`.)*
+- **Verified on `v0.5.0` (2026-11-27 / 2026-11-28)**: **Codex** (project discovery + Step 0 gate + full workflow), **Skills CLI (`npx skills` v1.9.1)** (`list`, `add`, `update`, `remove` in clean temp project), and **ChatGPT Web** (intake gate & 8,000-char cap) — `v0.6.0` re-verification pending on those hosts.
 - **Spec-Compatible (Untested Directly by Maintainer)**: **Claude Code**, **Cursor**, **Gemini CLI**, **OpenCode** — pure Markdown following the Agent Skills spec. Community test reports welcome!
 
-For full methodology, isolation invariants, and how real-world blind tests shaped `v0.1.0 → v0.5.0`, see [docs/design-and-spec.md](docs/design-and-spec.md) and [CHANGELOG.md](CHANGELOG.md).
+For full methodology, isolation invariants, and how real-world blind tests shaped `v0.1.0 → v0.6.0`, see [docs/design-and-spec.md](docs/design-and-spec.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -207,9 +214,10 @@ For full methodology, isolation invariants, and how real-world blind tests shape
 
 ```text
 standalone-doc-skill/
-├── SKILL.md                              # Core skill loaded on trigger (v0.5.0)
+├── SKILL.md                              # Core skill loaded on trigger (v0.6.0)
 ├── references/
-│   └── humanize-plain-style.md           # Progressive-disclosure polish manual (loaded only if opted in)
+│   ├── humanize-plain-style.md           # On-demand Plain-Spoken + De-AI + Anti-Defensive guide
+│   └── comprehension-and-examples.md     # On-demand dependency-order, toy-example & static-table guide
 ├── examples/
 │   ├── before-chat-polluted.md           # Synthetic chat-polluted draft input
 │   ├── source-chat-excerpt.md            # Synthetic 2-round reference log
@@ -220,8 +228,8 @@ standalone-doc-skill/
 │   │   ├── hero-before-after.png         # Original English Before/After showcase visual
 │   │   └── hero-before-after.zh-CN.png   # Original Chinese Before/After showcase visual
 │   ├── design-and-spec.md                # Full methodology, invariants & credits
-│   └── verification-matrix.md            # Host matrix, evidence boundaries & T01–T11 acceptance tests
-├── CHANGELOG.md                          # Real-world iteration history (v0.1.0 -> v0.5.0)
+│   └── verification-matrix.md            # Host matrix, evidence boundaries & T01–T15 acceptance tests
+├── CHANGELOG.md                          # Real-world iteration history (v0.1.0 -> v0.6.0)
 ├── README.md                             # English README (primary)
 ├── README.zh-CN.md                       # Chinese README (full parity)
 └── LICENSE                               # MIT License
@@ -232,7 +240,7 @@ standalone-doc-skill/
 ## License & Acknowledgments
 
 - Licensed under the [MIT License](LICENSE). The repository `LICENSE` applies solely to original files in this repository.
-- Methodologically inspired by [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md) (independent reader testing), [`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md) (cluster-based de-AI rules), [`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md) (audience calibration), and [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written) (conversational-residue cleanup). All rules here are independently authored and iteratively refined.
+- Methodologically inspired by [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md) (independent reader testing), [`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md) (cluster-based de-AI rules), [`Kiterlin/anti-defensive-writing`](https://github.com/Kiterlin/anti-defensive-writing) (positive-scope framing & hedge cleanup), [`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md) (audience calibration), and [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written) (conversational-residue cleanup). All rules here are independently authored and iteratively refined.
 - Issues, cross-host verification reports, and PRs are welcome!
 
 ---

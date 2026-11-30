@@ -2,6 +2,17 @@
 
 All notable changes to `standalone-doc-skill` are documented here. Every guardrail below came from observed failure modes in maintainer blind tests on multi-turn drafts and long technical manuscripts.
 
+## [0.6.0] — 2026-11-30
+
+### Added
+- **Four Orthogonal Q4 Modes (Decoupling Structure & Tone)**: upgraded Step 0 Question 4 into `1) Off`, `2) Polish Only`, `3) Reshape Only`, and `4) Reshape + Polish` (keeping Step 0 at 4 items with safe fallback mapping: explicit defaults stay `Standard + Off`; plain `"enable polish"` maps to `Polish Only`).
+- **Comprehension Reshaping & Conservative Teaching Examples (`references/comprehension-and-examples.md`)**: new on-demand guide loaded only in `Reshape` modes, establishing dependency-order restructuring (output anchor & intuitive bridges first), physical 4-role content separation, three-gate conservative labeled toy examples with mandatory line-by-line arithmetic and causality checks, purposeful diagram anchors, and static Markdown table fallbacks.
+- **Genre-Aware Anti-Defensive Writing (`references/humanize-plain-style.md`)**: integrated 5 rules (inspired by `Kiterlin/anti-defensive-writing`) converting apologetic self-deprecation into grounded scope claims, consolidating repeated limitations, collapsing stacked hedges without turning correlation into causation, removing Chinese SOP admonitory fluff, and guarding SOP/migration failure boundaries against omission.
+- **Comprehension-Transfer Blind Checks & Split Audit Reporting**: added 1–2 counterfactual/disambiguation checks to Step 4's blind-reader prompt for design/math tasks, added 3–4 answer-free comprehension check questions to the `Fast`/fallback Minimal Review Kit, and split Step 5's checklist across `Fidelity`, `Comprehension`, and `Visual & Static Export`.
+
+### Changed
+- Narrowed `Zero Fabrication` wording in `references/humanize-plain-style.md` so banning fabricated facts/metrics/citations cleanly distinguishes explicitly labeled hypothetical teaching examples allowed exclusively in Step 3 `Reshape` modes.
+
 ## [0.5.0] — 2026-11-27
 
 ### Added

@@ -32,8 +32,8 @@ This note covers architecture rationale, rate-limiting enforcement rules, and po
 
 > *Note: The fields below illustrate the expected structure of the external 5-item checklist for a `Standard` tier run with polish enabled. Actual delivery status and reader details must always reflect what your host actually executed and verified.*
 
-- **Delivery Status (Illustrative)**: `Independently Reviewed` *(falls back to `Self-Checked, Pending Independent Review` + Minimal Review Kit if your host cannot verify an isolated blind reader)*
-- **Execution Tier**: `Standard` | **Expression Polish**: `Enabled (Plain-Spoken + De-AI)`
+- **Delivery Status (Illustrative)**: `Independently Reviewed` *(falls back to `Self-Checked, Pending Independent Review` + Minimal Review Kit with self-check questions if your host cannot verify an isolated blind reader)*
+- **Execution Tier**: `Standard` | **Polish & Reshape Mode**: `2) Polish Only` *(Plain-Spoken + De-AI + Anti-Defensive; original section order locked)*
 - **Verifiable Revision Checklist**:
   1. **Contamination cleaned**:
      - Removed chat opener (*"Great point — I've updated this note per our discussion above..."*), old-draft reference (*"our old table of mistakes..."*), and chatbot sign-off (*"Let me know if you'd like..."*).
@@ -43,6 +43,6 @@ This note covers architecture rationale, rate-limiting enforcement rules, and po
      - Replaced chat codenames (`Option B`, `Route R`) with explicit architecture descriptions grounded in Round 1.
      - Defined cross-material carry-over term **Quiet Window** (daily 02:00–02:05 UTC settlement batch, burst cap doubled to 480 requests) from Round 2.
      - Removed clustered AI clichés (*"isn't just X — marks a pivotal milestone"*, *"robust, seamless, scalable resilience paradigm"*, *"empowers"*).
-  3. **Blind reader verification**: *(In a live run, report the actual reader model tier, round count, isolation/transcript audit result, and prompt-truncation check — or attach the Minimal Review Kit if isolation could not be confirmed.)*
+  3. **Blind reader verification**: *(In a live run, report the actual reader model tier, round count, isolation/transcript audit result, prompt-truncation check, and split verdict `Fidelity checked | Comprehension checked | Visual & static export checked` — or attach the Minimal Review Kit with 3–4 answer-free questions if isolation could not be confirmed.)*
   4. **Optional suggestions (non-blocking)**: Link to the companion deployment/rollback runbook once published so readers know where operational procedures live.
   5. **Coverage boundaries**: Source excerpt covers architecture choice, Quiet Window definition, and HTTP `429` response criteria; exact rollout dates and owners were not supplied in source materials.

@@ -1,6 +1,6 @@
 # Architecture, Design Rationale & Specification
 
-This document explains the methodology, design trade-offs, and evidence boundaries behind `standalone-doc-skill` (`v0.5.0`). Runtime execution requires only [SKILL.md](../SKILL.md) (and [references/humanize-plain-style.md](../references/humanize-plain-style.md) when optional polish is enabled); agents do not need to load this file during normal runs.
+This document explains the methodology, design trade-offs, and evidence boundaries behind `standalone-doc-skill` (`v0.6.0`). Runtime execution requires only [SKILL.md](../SKILL.md) (plus optional on-demand guides [references/humanize-plain-style.md](../references/humanize-plain-style.md) and/or [references/comprehension-and-examples.md](../references/comprehension-and-examples.md) strictly according to Step 0 Q4); agents do not need to load this file during normal runs.
 
 ## 1. The Problem: Context Pollution
 
@@ -20,11 +20,13 @@ Earlier versions placed *"read the full draft"* before checking intake inputs. M
 1. Single-turn chat models read the draft, inferred defaults from inline labels, and skipped asking completely.
 2. Agentic hosts spent 20+ steps reading long PDFs before asking, then dropped the questions when attempting to hand them off to an optional UI widget.
 
-`v0.5.0` moves the 4-input check (`Target Reader Profile`, `Reading Purpose`, `Execution Tier`, `Expression Polish`) into **Step 0** before full-draft reading, limits external file inspection to at most a light skim of title/opening/TOC, forbids silent default substitution, and requires every missing question to appear verbatim in visible reply text. When all 4 inputs are supplied upfront (as in the Quickstart), Step 0 passes immediately without extra turns.
+`v0.5.0` moved the 4-input check (`Target Reader Profile`, `Reading Purpose`, `Execution Tier`, and Question 4) into **Step 0** before full-draft reading, limited external file inspection to a light skim of title/opening/TOC, forbade silent default substitution, and required missing items verbatim in visible reply text. `v0.6.0` upgrades Question 4 into **4 orthogonal modes** (`1) Off`, `2) Polish Only`, `3) Reshape Only`, `4) Reshape + Polish`) so fixed-template specs never face unwanted reordering while rigorous technical proposals can reshape comprehension order without adopting conversational polish. Explicit `"use defaults"` safely applies `Standard` + `1) Off`, and plain `"enable polish"` maps to `2) Polish Only`. When all 4 inputs are supplied upfront, Step 0 passes immediately without extra turns.
 
-### Progressive Disclosure
-- [SKILL.md](../SKILL.md) (~130 lines, ~20.5k chars) loads on activation.
-- [references/humanize-plain-style.md](../references/humanize-plain-style.md) (~45 lines) loads **only** when the user explicitly opts into optional expression polish, keeping default overhead lower and avoiding unintended style rewrites.
+### Progressive Disclosure (Strict One-Level Isolation)
+- [SKILL.md](../SKILL.md) (`134` lines, `22,700` chars) loads on activation.
+- [references/humanize-plain-style.md](../references/humanize-plain-style.md) (`63` lines) loads **only** when Q4 is `2) Polish Only` or `4) Reshape + Polish` (combining direct plain-spoken pacing, cluster-based de-AI checks, and genre-aware anti-defensive writing rules).
+- [references/comprehension-and-examples.md](../references/comprehension-and-examples.md) (`48` lines) loads **only** when Q4 is `3) Reshape Only` or `4) Reshape + Polish` (dependency-order restructuring, physical 4-role content separation, three-gate conservative labeled toy examples with mandatory line-by-line arithmetic checks, functional diagrams, and static summary table fallbacks).
+- When Q4 is `1) Off`, neither reference file is read and the author's section sequence and natural tone stay intact.
 
 ### Three Execution Tiers
 
@@ -42,7 +44,9 @@ Two practical safeguards govern Step 4:
 2. **Instructions Before Payload + Snapshot Heuristic**: On ~48 KB manuscripts in Antigravity testing, inline subagent prompts hit a ~24,000-character cap and silently clipped trailing instructions. Placing all 4 review instructions *before* `{candidate_body_or_snapshot_path}` and recommending a single-path snapshot file above ~20,000 characters mitigates tail truncation. *(The ~20,000-character threshold is a defensive heuristic, not a universal host guarantee; actual limits vary by host, and runs that cannot confirm complete reading must honestly downgrade.)*
 
 ### Strict Rules vs. Model Guarantees
-- **No-fabrication rule**: `SKILL.md` enforces a binding rule forbidding invented facts, citations, or operational steps — this is a strict authoring constraint and audit standard, not a guarantee that an LLM can never make a mistake.
+- **No-fabrication & arithmetic-check rules**: `SKILL.md` forbids invented facts, dataset fields, experimental metrics, citations, or operational steps — and in `Reshape` modes requires explicitly labeled toy scenarios to pass temporal/causal fidelity and line-by-line arithmetic checks. These are strict authoring and audit rules, not a guarantee that an LLM can never err.
+- **Comprehension-transfer & verification split**: For concept/method understanding tasks, Step 4 adds 1–2 counterfactual/transfer checks rather than accepting surface paraphrasing, notes honestly that an AI blind reader catches structural gaps rather than certifying live human mastery, and splits Step 5's checklist across `Fidelity`, `Comprehension`, and `Visual & Static Export`. In `Fast` or unisolated fallbacks, the Minimal Review Kit emits 3–4 short answer-free self-check comprehension questions for the reader.
+- **Anti-defensive boundary guard (`Zero Boundary Loss`)**: In research reports/proposals, defensive self-deprecation and stacked modal hedges are streamlined and caveats consolidated; in SOPs/migrations/engineering specs, admonitory filler is removed **without ever deferring or thinning failure modes, prerequisites, or rollback triggers**.
 - **Operational tasks never downgrade**: Missing executable steps or verification criteria in deployment, configuration, or migration docs are locked as **blocking gaps** — never narrowed away or demoted to optional suggestions (see [examples/blocking-migration-test.md](../examples/blocking-migration-test.md)).
 - **Open research questions never over-interrupt**: Unresolved future-work or formalization questions inherent to a conceptual framework belong in **Optional Suggestions**, never triggering extra user Q&A pauses.
 - **Round-2 freeze**: After Round 2 clears all blocking gaps, minor non-blocking wording/diagram tweaks are recorded in the external checklist rather than edited into the body without remaining review budget.
@@ -61,6 +65,7 @@ All rules in `standalone-doc-skill` were written independently while drawing met
 
 - [Anthropic `doc-coauthoring`](https://github.com/anthropics/skills/blob/main/skills/doc-coauthoring/SKILL.md) — independent context-isolated reader verification pattern.
 - [`blader/humanizer`](https://github.com/blader/humanizer/blob/main/SKILL.md) — cluster-based AI-writing cliché detection grounded in Wikipedia's Signs of AI Writing.
+- [`Kiterlin/anti-defensive-writing`](https://github.com/Kiterlin/anti-defensive-writing) — positive-scope framing, caveat consolidation, hedge de-stacking, and SOP prerequisite precision (adapted under genre-aware `Zero Boundary Loss`).
 - [`ELI5`](https://github.com/DreambigOu/ELI5/blob/main/skills/eli5/SKILL.md) — explicit audience calibration (adapted without forcing oversimplified analogies on specialists).
 - [`writing-skills`](https://github.com/benjaminjackson/writing-skills/blob/main/documentation/skills/write/SKILL.md#3-what-never-gets-written) — dedicated conversational-residue cleanup principles.
 - [Agent Skills Specification](https://agentskills.io/) — portable `SKILL.md` + `references/` progressive-disclosure layout.

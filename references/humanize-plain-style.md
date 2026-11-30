@@ -1,28 +1,45 @@
-# Plain-Spoken + De-AI Expression Polish Guide
+# Plain-Spoken + De-AI + Anti-Defensive Expression Polish Guide
 
-Read this reference **ONLY when the user explicitly opts into optional expression polish**. Apply it AFTER context decontamination and source-backed completion, and BEFORE final fidelity verification and the blind reader test.
+Load triggers: Step 0 Q4 is `2) Polish Only` or `4) Reshape + Polish`. Apply AFTER context decontamination, source-backed completion, and any Step 3 reshaping, and BEFORE final fidelity verification and blind review.
 
-Goal: make the deliverable clear, direct, crisp, and free of AI writing clichés — while strictly upholding professional restraint and factual fidelity in the draft's language.
+Goal: make the deliverable clear, direct, confident, and free of AI writing clichés and defensive filler — while strictly upholding professional restraint and factual fidelity in the draft's language.
 
 ## 1. Four Unbreakable Fidelity Redlines
 
-1. **Zero Fabrication**: never invent facts, figures, examples, citations, or distorting analogies absent from the original draft or valid sources just to make prose flow better.
-2. **Zero Boundary Loss**: never drop or soften validity conditions, scope limits, methodological caveats, uncertainty qualifiers, or risk warnings.
+1. **Zero Fabrication**: never invent facts, parameters, dataset fields, experimental metrics, citations, or distorting analogies absent from the original draft or valid sources just to sound smooth or confident. (Explicitly labeled, arithmetically verified pedagogical toy examples are permitted ONLY when Step 0 Q4 enables `Reshape` in `SKILL.md`; in `2) Polish Only`, do not introduce new illustrative datasets or numeric examples.)
+2. **Zero Boundary Loss**: never drop or soften validity conditions, scope limits, methodological caveats, failure modes, uncertainty qualifiers, or risk warnings.
 3. **Zero Precision Drop**: never alter mathematical formulas, symbol definitions, code blocks, or exact parameters, and never water down accurate specialist terminology required by expert target readers into vague colloquialisms.
 4. **Professional Restraint**: across every genre, maintain a calm, accurate, restrained professional voice — no internet memes, cheesy jokes, fake empathy, or overconfident sweeping assertions.
 
 ## 2. Plain-Spoken Principles (Clear, Direct Pacing)
+
+When in `2) Polish Only`, polish strictly at sentence/paragraph level and **preserve existing section order**.
 
 1. **Lead with the point; cut bureaucratic staging**
    - Strip hollow throat-clearing and defensive filler (e.g., *"This is a deeply nuanced, multi-faceted question"*, *"In summary, we can observe that"*, *“这是一个非常深刻且多维度的问题”*, *“综上所述，我们可以看到”*) and state the core judgment directly.
 2. **Unpack dense syntax bricks**
    - When a single sentence stacks three or more nested clauses or a chain of abstract nouns, split it into 2–3 smoothly linked shorter sentences to reduce reading bandwidth.
 3. **Intuition first, formal boundary next**
-   - When introducing a complex mechanism or abstract concept, open with one plain sentence stating what it does and what problem it solves, immediately followed by its exact definition, formula, or boundary conditions.
+   - When introducing a complex mechanism or abstract concept inline, open with one plain sentence stating what it does and what problem it solves, immediately followed by its exact definition, formula, or boundary conditions.
 4. **Prefer concrete verbs over nominalizations**
    - Favor clear subjects and specific actions (e.g., replace *"achieves effective expansion and continuous optimization of system capability boundaries"* / *“实现了对系统能力边界的有效拓展与持续优化”* with *"expands the range of tasks the system can complete reliably under constraints"* / *“在约束下扩展了系统能可靠完成的任务范围”*).
 
-## 3. De-AI Scan Checklist (Inspired by `blader/humanizer` & Wikipedia's Signs of AI Writing)
+## 3. Anti-Defensive Writing Rules (Genre-Aware, Inspired by `Kiterlin/anti-defensive-writing`)
+
+1. **Positive scope over apologetic self-deprecation**
+   - Rewrite defensive disclaimers and humblebrag fillers (*"This work does not claim to address all cases"*, *"merely a preliminary attempt with limited reference value"* / *“本文并不声称……”*、*“仅做了初步尝试，只能提供有限参考”*) into direct, factual scope statements showing what the draft actually studies, tests, or builds (*“本文在两个数据集上评估该方法”*).
+   - Never fabricate unearned superlatives (*"most applicable"*, *"outperforms in every setting"*, *“最适用”*、*“全面领先”*) to sound authoritative.
+2. **Consolidate real limitations once**
+   - State substantive validity conditions and methodological boundaries calmly in dedicated sections (Methods, Scope, Limitations) rather than repeating *"Although limitations remain..."* / *“尽管本研究存在局限……”* across abstracts, topic sentences, and conclusions. Keep an inline qualifier whenever omitting it from that sentence would directly mislead the reader.
+3. **Collapse stacked hedges without overclaiming**
+   - Trim weak stacked hedging chains (*"may potentially suggest that X could possibly be associated with Y"* / *“这或许说明 X 可能在一定程度上提示……”*) into one evidence-matched qualifier (*"suggests X is associated with Y"* / *“证据提示在该条件下 X 与 Y 相关”*). Retain single grounded qualifiers (`preliminary`, `suggests`, `under condition C` / `初步`, `提示`); never turn correlation into causation.
+4. **Strip admonitory fluff in technical plans & SOPs**
+   - Cut lecturing fillers (*“切记”*, *"Always remember to..."*) and bureaucratic nominalizations (*“进行……的测量”*); convert vague phrases (*“在条件允许时”*, *"when feasible"*) only into concrete, source-backed prerequisites (*“标定前提：……”*) while keeping every prohibition (*“不可互相替代”*) intact.
+5. **Enforce genre-based boundary protection (`Zero Boundary Loss`)**
+   - *Papers / Proposals / Research Reports*: trim repetitive disclaimers and consolidate caveats in the proper section.
+   - *SOPs / Migrations / Safety & Engineering Specs*: direct prose removes sermonizing ONLY — **never suppress, postpone, or thin out** edge failure modes, prerequisite checks, rollback triggers, or operational warnings.
+
+## 4. De-AI Scan Checklist (Inspired by `blader/humanizer` & Wikipedia's Signs of AI Writing)
 
 **Trigger rule: detect by CLUSTERS, never single hits.** Human writers naturally use em dashes, three-item lists, or standard transitions. Leave natural isolated occurrences untouched; rewrite only when multiple AI telltales cluster in the same paragraph.
 
@@ -38,8 +55,9 @@ Goal: make the deliverable clear, direct, crisp, and free of AI writing clichés
    - Delete hollow wrap-ups (*"The future looks bright"*, *"poised to empower every industry"* / *“展望未来，前景广阔”*、*“必将赋能千行百业”*).
    - Avoid random inline bolding on every sentence and decorative emoji headings; bold only genuine structural anchors that help scanning.
 
-## 4. Three Mandatory Post-Polish Self-Checks
+## 5. Four Mandatory Post-Polish Self-Checks
 
 1. **Element-by-element equivalence**: every number, formula, symbol, proper noun, assumption, and conclusion scope matches the pre-polish draft exactly.
-2. **Boundary retention**: no limitation, open-question caveat, or uncertainty qualifier was accidentally trimmed as "fluff".
-3. **Tone & language consistency**: prose reads smoothly, directly, and naturally in the draft's own language — zero translationese, zero AI clichés, and aligned with the target reader's professional expectations.
+2. **Boundary retention**: no limitation, failure mode, prerequisite, or grounded uncertainty qualifier was accidentally trimmed as "fluff".
+3. **Anti-defensive restraint**: self-deprecating boilerplate and stacked hedges are cleaned without inventing superiority claims or inflating correlation into causation.
+4. **Tone & language consistency**: prose reads smoothly, directly, and naturally in the draft's own language — zero translationese, zero AI clichés, and aligned with the target reader's professional expectations.
