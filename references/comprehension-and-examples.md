@@ -11,6 +11,7 @@ Goal: make conceptually dense technical drafts (mathematics, optimization, coupl
    - Never violate temporal or information boundaries (for example, never leak future observations into inference-time steps to simplify an explanation).
 2. **Respect Tone Independence (`3) Reshape Only` vs. `4) Reshape + Polish`)**:
    - In `3) Reshape Only`, retain the author's formal academic or engineering register and exact specialist terms while clarifying dependencies and flow. Do NOT apply conversational or plain-spoken expression polish unless `4) Reshape + Polish` is also enabled in Step 0 Q4 of `SKILL.md`.
+   - Even when `4) Reshape + Polish` is enabled and Step 0 Q1 includes leaders or non-specialist readers, keep structural transitions and `[Conceptual Bridge]` labels concise, calm, and formal — never casual chat banter or self-help clichés.
    - Only run plain-spoken + de-AI + anti-defensive polish when `4) Reshape + Polish` is explicitly active.
 3. **Physical Four-Role Content Separation**:
    - Never blend empirical facts, intuitive paraphrases, fabricated toy scenarios, and critical extensions inside one seamless narrative block. Keep these four roles visually distinguishable and explicitly labeled:

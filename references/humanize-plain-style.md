@@ -9,7 +9,7 @@ Goal: make the deliverable clear, direct, confident, and free of AI writing clic
 1. **Zero Fabrication**: never invent facts, parameters, dataset fields, experimental metrics, citations, or distorting analogies absent from the original draft or valid sources just to sound smooth or confident. (Explicitly labeled, arithmetically verified pedagogical toy examples are permitted ONLY when Step 0 Q4 enables `Reshape` in `SKILL.md`; in `2) Polish Only`, do not introduce new illustrative datasets or numeric examples.)
 2. **Zero Boundary Loss**: never drop or soften validity conditions, scope limits, methodological caveats, failure modes, uncertainty qualifiers, or risk warnings.
 3. **Zero Precision Drop**: never alter mathematical formulas, symbol definitions, code blocks, or exact parameters, and never water down accurate specialist terminology required by expert target readers into vague colloquialisms.
-4. **Professional Restraint**: across every genre, maintain a calm, accurate, restrained professional voice — no internet memes, cheesy jokes, fake empathy, or overconfident sweeping assertions.
+4. **Professional Restraint & Register Lock**: across every genre, maintain a calm, accurate, restrained voice matched to the document's genre — never inject internet memes, cheesy jokes, fake empathy, overconfident sweeping assertions, or casual listicle slogans (such as *"Three Common Sense Rules"* / *“三个常识”*). Even when Step 0 Q1 names executives, cross-functional stakeholders, or non-specialist readers alongside technical experts, preserve formal engineering/academic dignity while clarifying concepts directly.
 
 ## 2. Plain-Spoken Principles (Clear, Direct Pacing)
 
@@ -17,8 +17,8 @@ When in `2) Polish Only`, polish strictly at sentence/paragraph level and **pres
 
 1. **Lead with the point; cut bureaucratic staging**
    - Strip hollow throat-clearing and defensive filler (e.g., *"This is a deeply nuanced, multi-faceted question"*, *"In summary, we can observe that"*, *“这是一个非常深刻且多维度的问题”*, *“综上所述，我们可以看到”*) and state the core judgment directly.
-2. **Unpack dense syntax bricks**
-   - When a single sentence stacks three or more nested clauses or a chain of abstract nouns, split it into 2–3 smoothly linked shorter sentences to reduce reading bandwidth.
+2. **Clarify syntax & jargon without lowering register**
+   - When a single sentence stacks three or more nested clauses or a chain of abstract nouns, split it into 2–3 cleanly linked shorter sentences to reduce reading bandwidth. Explain unfamiliar cross-domain terms concisely without talking down or turning formal sections into chatty dialogue.
 3. **Intuition first, formal boundary next**
    - When introducing a complex mechanism or abstract concept inline, open with one plain sentence stating what it does and what problem it solves, immediately followed by its exact definition, formula, or boundary conditions.
 4. **Prefer concrete verbs over nominalizations**
@@ -60,4 +60,4 @@ When in `2) Polish Only`, polish strictly at sentence/paragraph level and **pres
 1. **Element-by-element equivalence**: every number, formula, symbol, proper noun, assumption, and conclusion scope matches the pre-polish draft exactly.
 2. **Boundary retention**: no limitation, failure mode, prerequisite, or grounded uncertainty qualifier was accidentally trimmed as "fluff".
 3. **Anti-defensive restraint**: self-deprecating boilerplate and stacked hedges are cleaned without inventing superiority claims or inflating correlation into causation.
-4. **Tone & language consistency**: prose reads smoothly, directly, and naturally in the draft's own language — zero translationese, zero AI clichés, and aligned with the target reader's professional expectations.
+4. **Tone, register & language consistency**: prose reads smoothly, directly, and naturally in the draft's own language — zero translationese, zero AI clichés, zero inappropriate colloquialisms or self-help headings injected into formal technical/academic reports (even for mixed Q1 audiences), and aligned with the target reader's professional expectations.

@@ -2,6 +2,19 @@
 
 All notable changes to `standalone-doc-skill` are documented here. Every guardrail below came from observed failure modes in maintainer blind tests on multi-turn drafts and long technical manuscripts.
 
+## [0.7.0] — 2026-12-09
+
+### Added
+- **Optional Built-in Standard Formatted Word (`.docx`) Delivery (`Step 0 Q5` + `Step 5`)**: added Question 5 (`1) Markdown / text only` default vs. `2) Add Built-in Standard Formatted Word (.docx)`), loaded on demand strictly after Step 4 blind-review freeze via [references/docx-delivery.md](references/docx-delivery.md). Plain default Markdown review keeps zero external runtime dependencies; `Q5 = 2` triggers read-only environment preflight (`scripts/export_docx.py --check-env`) and converts the frozen `.reviewed.md` to `.reviewed.docx` using plain official-body typography (**no red masthead, seal, or archive colophon**):
+  - `zh-standard` (CJK plain-body GB/T 9704-2012 subset: A4 `37/28/35/26 mm`, `方正小标宋简体` title, `仿宋` body with XML `2-char` indent and `atLeast` OMML-safe spacing, `黑体`/`楷体` headings with `keepNext`/`keepLines`, token-aware fixed `8844 dxa` formal black tables with `tblHeader`/`cantSplit`, hybrid OMML/Unicode math, bounded figures `<= 154 mm × 188 mm`, centered `— PAGE —` footer).
+  - `en-standard` (automatic adaptation for English drafts: A4 `25.4 mm` margins, `Times New Roman`, fixed `9026 dxa` formal tables).
+  - Automatic pure-stdlib OOXML auditor (`scripts/audit_docx.py --strict-margins`), `--no-omml` Unicode/superscript fallback, `--toc`, `sys.dont_write_bytecode = True` (prevents `__pycache__` pollution inside installed skill directories), and optional visual preview rendering (`libreoffice` + `pdftoppm`, or macOS `qlmanage` Page 1 preview with explicit scope reporting).
+- **Formal Register Guard (`observation 0010`)**: strengthened Step 3, Step 4 blind-reader checks, [references/humanize-plain-style.md](references/humanize-plain-style.md), and [references/comprehension-and-examples.md](references/comprehension-and-examples.md) so mixed executive/non-specialist Q1 audiences under `Polish`/`Reshape` preserve technical precision and formal report dignity without sliding into colloquial banter or self-help headings (*"Three Common Sense Rules"* / *“三个常识”*).
+- **Expanded Step 5 Verification Split & `.docx` Input Guidance**: clarifying Step 1 fallback when given an existing `.docx` without Markdown source (`<name>.reviewed.md`), and updating Step 5 checklist reporting to a 4-axis verification split (`Fidelity checked` / `Comprehension checked` / `Register aligned` / `Visual & Docx export checked`).
+
+### Changed
+- Expanded Step 0 Hard-Stop Gate from 4 to 5 orthogonal inputs; explicit `"use defaults"` maps to `Standard` + `Q4=1) Off` + `Q5=1) Markdown / text only`.
+
 ## [0.6.0] — 2026-11-30
 
 ### Added
